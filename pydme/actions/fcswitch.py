@@ -195,15 +195,15 @@ def zone_create(client: DMEAPIClient, name: str, fabric_wwn: str = None,
     return response
 
 
-def zone_modify(client: DMEAPIClient, zone_id: str, zone_name: str = None,
+def zone_modify(client: DMEAPIClient, zone_id: str, name: str = None,
                 wwn_members: dict = None, alias_members: dict = None,
                 fwwn_members: dict = None, port_members: dict = None,
                 fcid_members: dict = None, device_alias_members: dict = None) -> dict:
     url = "/rest/fcswitchmgmt/v1/zones/{zone_id}"
 
     payload = {}
-    if zone_name is not None:
-        payload['zoneName'] = zone_name
+    if name is not None:
+        payload['name'] = name
     if wwn_members is not None:
         payload['wwn_members'] = wwn_members
     if alias_members is not None:

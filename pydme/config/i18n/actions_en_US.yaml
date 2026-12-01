@@ -232,15 +232,15 @@ topics:
             - name: list
               description: 'Batch query zone'
               func: zone_list
-              params: [zone_name, page_no, page_size]
+              params: [fabric_wwn, name, cfg_name, zone_set, active_status, member_count, sort_key, sort_dir, page_no, page_size]
             - name: create
               description: 'Create zone'
               func: zone_create
-              params: [name, fabric_wwn, vsan_wwn, wwn_members, port_members, fwwn_members, fcid_members, device_alias_members]
+              params: [name, fabric_wwn, vsan_wwn, wwn_members, port_members, fwwn_members, fcid_members, alias_members, device_alias_members]
             - name: modify
               description: 'Modify zone'
               func: zone_modify
-              params: [zone_id, zone_name, wwn_members, fwwn_members, port_members, fcid_members, device_alias_members]
+              params: [zone_id, name, wwn_members, alias_members, fwwn_members, port_members, fcid_members, device_alias_members]
             - name: delete
               description: 'Delete zone'
               func: zone_delete
@@ -474,42 +474,42 @@ topics:
             - name: list
               description: 'Query container cluster list'
               func: cluster_list
-              params: [id, name, version, ip_address, status, sync_status, platform_id, platform_name, sort_key, sort_dir, page_no, page_size]
+              params: [name, id, version, ip_address, status, sync_status, platform_id, platform_name, sort_key, sort_dir, page_no, page_size]
         - name: node
           description: 'Container node list query'
           actions:
             - name: list
               description: 'Query container node list'
               func: node_list
-              params: [id, name, cluster_id, pool_id, ip_address, ready_status, scheduling_status, pool_name, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, name, id, pool_id, ip_address, ready_status, scheduling_status, pool_name, sort_key, sort_dir, page_no, page_size]
         - name: pod
           description: 'Container pod list query'
           actions:
             - name: list
               description: 'Query container pod list'
               func: pod_list
-              params: [id, name, workload_id, node_id, namespace_name, cluster_name, cluster_id, platform_id, platform_name, namespace_id, ip_address, node_name, running_status, controller, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, namespace_name, name, id, workload_id, node_id, cluster_name, platform_id, platform_name, namespace_id, ip_address, node_name, running_status, controller, sort_key, sort_dir, page_no, page_size]
         - name: namespace
           description: 'Container namespace list query'
           actions:
             - name: list
               description: 'Query container Namespace list'
               func: namespace_list
-              params: [name, cluster_id, status, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, name, status, sort_key, sort_dir, page_no, page_size]
         - name: pvc
           description: 'Container persistent volume claim (PVC) list query'
           actions:
             - name: list
               description: 'Query container persistent volume claim list'
               func: pvc_list
-              params: [name, namespace_name, cluster_name, cluster_id, platform_id, platform_name, namespace_id, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, namespace_name, name, cluster_name, platform_id, platform_name, namespace_id, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
         - name: pv
           description: 'Container persistent volume (PV) list query'
           actions:
             - name: list
               description: 'Query container persistent volume list'
               func: pv_list
-              params: [id, name, cluster_name, cluster_id, platform_id, platform_name, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, name, id, cluster_name, platform_id, platform_name, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
         - name: node_pool
           description: 'Container node pool list query'
           actions:
@@ -612,7 +612,7 @@ topics:
             - name: list
               description: 'Query NFS share list'
               func: nfs_share_list
-              params: [id_in_storage, name, share_path, exact_share_path, device_name, storage_id, tier_name, owning_dtree_name, fs_name, fs_id, owning_dtree_id, vstore_name, page_no, page_size, sort_key, sort_dir, support_provisioning, namespace_id, namespace_name, dc_id, dc_name, zone_id, zone_name, zone_ip]
+              params: [id_in_storage, name, share_path, exact_share_path, device_name, manufacturer, storage_id, tier_name, owning_dtree_name, fs_name, fs_id, owning_dtree_id, vstore_name, page_no, page_size, sort_key, sort_dir, support_provisioning, namespace_id, namespace_name, dc_id, dc_name, zone_id, zone_name, zone_ip, scope]
             - name: show
               description: 'Query specified NFS share details'
               func: nfs_share_show
@@ -716,7 +716,7 @@ topics:
             - name: list
               description: 'Batch query Filesystem'
               func: filesystem_list
-              params: [page_no, page_size, sort_dir, sort_key, name, fs_raw_id, storage_id]
+              params: [page_no, page_size, sort_dir, sort_key, name, is_associated_qos, qos_id, storage_name, manufacturer, storage_pool_name, storage_pool_id, tier_name, tier_id, vstore_name, vstore_raw_id, project_name, project_id, storage_id, fs_raw_id, health_status, running_status, alloc_type, type, protection, dc_id, dc_name, zone_id, product_name, description, tag_filters]
             - name: show
               description: 'Query specified Filesystem details'
               func: filesystem_show
@@ -732,7 +732,7 @@ topics:
             - name: create
               description: 'Custom create Filesystem'
               func: filesystem_create
-              params: [storage_id, pool_raw_id, filesystem_specs, vstore_id, zone_id, task_remarks, gfs_group_id, automatic_update_time, atime_update_mode, schedule_name, quota_switch, vaai_switch, initial_distribute_policy, capacity_threshold]
+              params: [storage_id, pool_raw_id, filesystem_specs, vstore_id, zone_id, task_remarks, gfs_group_id, automatic_update_time, atime_update_mode, schedule_name, quota_switch, vaai_switch, initial_distribute_policy, capacity_threshold, tuning, create_cifs_share_param, create_nfs_share_param, create_dpc_share_param, owning_controller, snapshot_expired_enabled, checksum_enabled, ads_enabled, security_mode, nas_locking_policy, capacity_autonegotiation, worm, snapshot_reserved_space_percentage, periodic_snapshots_limit, snapshot_dir_visible, object_service_optimization, case_sensitive, audit_log_rules, unix_permissions]
             - name: query_available
               description: 'Query available Filesystems'
               func: filesystem_query_available
@@ -740,7 +740,7 @@ topics:
             - name: modify
               description: 'Modify specified Filesystem'
               func: filesystem_modify
-              params: [file_system_id, name, description, capacity, capacity_threshold, initial_distribute_policy, automatic_update_time, atime_update_mode, quota_switch, vaai_switch, owning_controller, task_remarks]
+              params: [file_system_id, name, description, capacity, capacity_threshold, initial_distribute_policy, automatic_update_time, atime_update_mode, quota_switch, vaai_switch, owning_controller, snapshot_expired_enabled, checksum_enabled, ads_enabled, security_mode, nas_locking_policy, snapshot_reserved_space_percentage, periodic_snapshots_limit, snapshot_dir_visible, tuning, capacity_autonegotiation, worm, task_remarks, audit_log_rules, unix_permissions]
         - name: namespace
           description: 'File system namespace query, create, modify and delete'
           actions:
@@ -873,7 +873,7 @@ topics:
             - name: delete
               description: 'Batch delete hypermetro consistency groups'
               func: hypermetro_group_delete
-              params: [ids, is_self_adapt, delete_mode]
+              params: [ids, delete_mode, is_self_adapt]
             - name: add_pairs
               description: 'Add member Pairs to hypermetro consistency group'
               func: hypermetro_group_add_pairs
@@ -908,7 +908,7 @@ topics:
             - name: create
               description: 'create hypermetro Pair'
               func: hypermetro_pair_create
-              params: [create_mode, lun_pairs, lun_ids, remote_storage_pool_id, remote_vstore_id, remote_resource_name_rule, name_prefix, name_suffix, local_storage_id, domain_id, speed, bandwidth, service_assurance_policy, isolation_threshold_time, recovery_policy]
+              params: [create_mode, local_storage_id, domain_id, lun_ids, lun_pairs, remote_storage_pool_id, remote_vstore_id, remote_resource_name_rule, name_prefix, name_suffix, speed, bandwidth, service_assurance_policy, isolation_threshold_time, recovery_policy, first_sync_policy, consistency_group_info]
             - name: modify
               description: 'modify hypermetro Pair'
               func: hypermetro_pair_modify
@@ -1559,7 +1559,7 @@ topics:
           - name: remove
             description: 'Batch remove Storage devices.'
             func: remove
-            params: [storage_ids]
+            params: [ids]
           - name: sync
             description: 'Sync Storage device info. This interface is an asynchronous message.'
             func: sync
@@ -1567,7 +1567,7 @@ topics:
           - name: modify
             description: 'Modify a Storage device (only supports modifying recorded offline Storage device info)'
             func: modify
-            params: [storage_id, name, location, ext_attrs]
+            params: [storage_id, name, ip, vendor, model, version, patch_version, location, maintenance_start, maintenance_overtime, total_capacity, total_effective_capacity, total_pool_capacity, used_capacity, free_capacity, subscription_capacity, tag_ids]
           - name: get_passphrase
             description: 'Get the access token for a Storage device'
             func: get_passphrase
@@ -1597,7 +1597,7 @@ topics:
             - name: list
               description: 'Query the disk info list of a Storage device'
               func: disk_list
-              params: [storage_id]
+              params: [storage_id, ids, name, slot_number, bom_id, health_status, physical_type, new_physical_type, capacity, role, disk_pool_name, disk_pool_id, storage_pool_id, bar_code, sn, speed, storage_ip, management_ip, node_name, virtual_disk, status, enclosure_name, zone_id, sort_key, sort_dir, page_no, page_size]
         - name: pool
           description: 'Storage pool query'
           actions:
@@ -1632,7 +1632,7 @@ topics:
             - name: list
               description: 'Query the application types of a specified Storage device'
               func: app_type_list
-              params: [storage_id]
+              params: [storage_id, create_type, template_type, pool_id]
         - name: controller
           description: 'Storage device controller query'
           actions:
@@ -1667,11 +1667,11 @@ topics:
             - name: list
               description: 'Batch query Storage device tenant info.'
               func: vstore_list
-              params: [storage_id, name, page_no, page_size]
+              params: [storage_id, name, page_no, page_size, raw_id, id, qos_id, is_associated_qos, storage_ip, storage_name, zone_id, status, nas_capacity_quota_alarm_switch, sort_key, sort_dir]
             - name: show
               description: 'Query tenant details.'
               func: vstore_show
-              params: [vstore_id]
+              params: [id]
             - name: create
               description: 'Create tenant. OceanStor Dorado v3 devices do not support this feature.'
               func: vstore_create
@@ -1679,11 +1679,11 @@ topics:
             - name: modify
               description: 'Modify the specified tenant. This operation will modify the specified tenant on the Storage device.'
               func: vstore_modify
-              params: [vstore_id, name, san_capacity_quota, nas_capacity_quota, description, nas_capacity_quota_alarm_switch, nas_capacity_quota_alarm_threshold]
+              params: [id, name, san_capacity_quota, nas_capacity_quota, description, nas_capacity_quota_alarm_switch, nas_capacity_quota_alarm_threshold]
             - name: delete
               description: 'Batch delete tenants. This operation will delete the specified tenants on the Storage device.'
               func: vstore_delete
-              params: [vstore_ids]
+              params: [ids]
         - name: initiator
           description: 'Initiator query, modify and delete'
           actions:
@@ -1709,7 +1709,7 @@ topics:
             - name: create_local_user
               description: 'Create a local authentication user'
               func: account_create_local_user
-              params: [storage_id, name, account_password, primary_group_raw_id, description, group_names, vstore_id]
+              params: [storage_id, name, password, primary_group_raw_id, description, group_names, vstore_id]
             - name: create_unix_user
               description: 'Create a UNIX authentication user on a specified Storage device'
               func: account_create_unix_user
@@ -1862,7 +1862,7 @@ topics:
           - name: login
             description: 'Authenticate user login'
             func: login
-            params: [username, password, grant_type]
+            params: []
           - name: logout
             description: 'Log out the currently logged-in third-party session or normal session.'
             func: logout
@@ -1874,7 +1874,7 @@ topics:
           - name: certificate
             description: 'Get DME certificate.'
             func: certificate
-            params: []
+            params: [service_type]
           - name: reset_password
             description: 'Reset the password of the specified user by username. Resetting does not'
             func: reset_password
@@ -2089,11 +2089,11 @@ topics:
             - name: change_tier
               description: 'Batch update LUN service level'
               func: lun_change_tier
-              params: [volume_ids, tier_id]
+              params: [volume_ids, service_level_id, attributes_auto_change, task_remarks]
             - name: bind_tier
               description: 'LUN associate service level'
               func: lun_bind_tier
-              params: [volume_id, tier_id]
+              params: [volume_ids, service_level_id, attributes_auto_change, task_remarks]
             - name: unbind_tier
               description: 'Remove LUN from service level association'
               func: lun_unbind_tier
