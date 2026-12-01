@@ -1061,7 +1061,7 @@ fcswitch.zone_modify: |
     Args:
         client: DME API client
         zone_id: zone ID (Required, string, regex ^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$|^[a-fA-F0-9]{32}$)
-        zone_name: zone name (Optional, string, 1~64 characters, regex ^[A-Za-z][A-Za-z0-9_^$\-]*$)
+        name: zone name (Optional, string, 1~64 characters, regex ^[A-Za-z][A-Za-z0-9_^$\-]*$)
         wwn_members: WWN member modification (Optional, ModifyWwnMembersRequest object). parameter format: {
                 added_members: WWN members to add (Optional, List<string>, max array members: 100),
                 removed_members: WWN members to remove (Optional, List<string>, max array members: 100),
@@ -4469,6 +4469,8 @@ protect.hypermetro_pair_create: |
         service_assurance_policy: service assurance policy (Optional). valid values: data_reliability_preferred, service_continuity_preferred
         isolation_threshold_time: isolation threshold (Optional, int32, 10~30000ms). required when service_assurance_policy is service_continuity_preferred
         recovery_policy: recovery policy (Optional). valid values: automatic, manual
+        first_sync_policy: initial sync policy (Optional, string). valid values: auto_sync, manual_sync, not_sync
+        consistency_group_info: consistency group info (Optional, ConsistencyGroup object). valid when device is OceanStor V3/V5
 
     Returns:
         {
@@ -8099,7 +8101,7 @@ storage.vstore_list: |
     Args:
         client: DME API client
         raw_id: The ID of the tenant on the device (Optional, string, 1~256 characters)
-        vstore_id: tenant ID (Optional, string, 1~64 characters)
+        id: tenant ID (Optional, string, 1~64 characters)
         qos_id: QoS policy ID (Optional, string, 1~64 characters)
         is_associated_qos: Whether the tenant is associated with QoS (Optional, boolean, true,false)
         name: Tenant name, supports fuzzy query (Optional, string, 1~256 characters)
@@ -9847,7 +9849,7 @@ tenant.lun_change_tier: |
     Args:
         client: DME API client
         volume_ids: LUN list (List<string>, max array members: 1000)
-        tier_id: service level ID (string, 1~64 characters)
+        service_level_id: service level ID (string, 1~64 characters)
         attributes_auto_change: whether to refresh LUN attributes based on service level parameters (boolean). valid values: true (auto update), false (no auto update)
         task_remarks: async task remarks (string, max 1024 characters)
 
@@ -9862,9 +9864,10 @@ tenant.lun_bind_tier: |
 
     Args:
         client: DME API client
-        volume_id: LUN ID
-        tier_id: Service level ID
+        volume_ids: LUN list (List<string>, max array members: 1000)
+        service_level_id: Service level ID (string, 1~64 characters)
         attributes_auto_change: Whether to refresh LUN attributes based on service level parameters (optional, true/false)
+        task_remarks: async task remarks (Optional, string, max 1024 characters)
 
     Returns:
         {

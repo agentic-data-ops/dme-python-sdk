@@ -419,7 +419,8 @@ def hypermetro_pair_create(client: DMEAPIClient, create_mode: str, local_storage
                            remote_resource_name_rule: str = None, name_prefix: str = None,
                            name_suffix: str = None, speed: str = None, bandwidth: int = None,
                            service_assurance_policy: str = None, isolation_threshold_time: int = None,
-                           recovery_policy: str = None) -> dict:
+                           recovery_policy: str = None, first_sync_policy: str = None,
+                           consistency_group_info: dict = None) -> dict:
     url = "/rest/protection/v1/metro/lun-pairs"
 
     payload = {
@@ -452,6 +453,10 @@ def hypermetro_pair_create(client: DMEAPIClient, create_mode: str, local_storage
         payload['isolation_threshold_time'] = isolation_threshold_time
     if recovery_policy is not None:
         payload['recovery_policy'] = recovery_policy
+    if first_sync_policy is not None:
+        payload['first_sync_policy'] = first_sync_policy
+    if consistency_group_info is not None:
+        payload['consistency_group_info'] = consistency_group_info
 
     response = client.post(url, body=payload)
     return response

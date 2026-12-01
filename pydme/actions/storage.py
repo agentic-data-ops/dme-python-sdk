@@ -14,7 +14,7 @@ from pydme.client import DMEAPIClient
 
 def vstore_list(client: DMEAPIClient, storage_id: str = None, name: str = None,
                 page_no: int = 1, page_size: int = 100,
-                raw_id: str = None, vstore_id: str = None,
+                raw_id: str = None, id: str = None,
                 qos_id: str = None, is_associated_qos: bool = None,
                 storage_ip: str = None, storage_name: str = None,
                 zone_id: str = None, status: str = None,
@@ -25,8 +25,8 @@ def vstore_list(client: DMEAPIClient, storage_id: str = None, name: str = None,
     payload = {}
     if raw_id is not None:
         payload['raw_id'] = raw_id
-    if vstore_id is not None:
-        payload['id'] = vstore_id
+    if id is not None:
+        payload['id'] = id
     if qos_id is not None:
         payload['qos_id'] = qos_id
     if is_associated_qos is not None:
