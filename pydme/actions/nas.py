@@ -634,7 +634,7 @@ def cifs_share_show_permissions(client: DMEAPIClient, cifs_share_id: str,
 
     # Query the permissions of the corresponding type according to the type parameter
     if type is None or type == 'user':
-        url = "/rest/fileservice/v1/cifs-shares/{cifs_share_id}/auth-users/query"
+        url = "/rest/fileservice/v1/cifs-shares/{id}/auth-users/query"
         payload = {}
         if user_filter is not None:
             for key, value in user_filter.items():
@@ -648,12 +648,12 @@ def cifs_share_show_permissions(client: DMEAPIClient, cifs_share_id: str,
             payload['page_no'] = page_no
         if page_size is not None:
             payload['page_size'] = page_size
-        response = client.post(url, body=payload, params={"cifs_share_id": cifs_share_id})
+        response = client.post(url, body=payload, params={"id": cifs_share_id})
         if response.get('auth_users'):
             result['user'] = response.get('auth_users')
 
     if type is None or type == 'ip':
-        url = "/rest/fileservice/v1/cifs-shares/{cifs_share_id}/ip-access-rules/query"
+        url = "/rest/fileservice/v1/cifs-shares/{id}/ip-access-rules/query"
         payload = {}
         if ip_filter is not None:
             for key, value in ip_filter.items():
@@ -667,12 +667,12 @@ def cifs_share_show_permissions(client: DMEAPIClient, cifs_share_id: str,
             payload['page_no'] = page_no
         if page_size is not None:
             payload['page_size'] = page_size
-        response = client.post(url, body=payload, params={"cifs_share_id": cifs_share_id})
+        response = client.post(url, body=payload, params={"id": cifs_share_id})
         if response.get('ip_access_rules'):
             result['ip'] = response.get('ip_access_rules')
 
     if type is None or type == 'file':
-        url = "/rest/fileservice/v1/cifs-shares/{cifs_share_id}/file-filter-rules/query"
+        url = "/rest/fileservice/v1/cifs-shares/{id}/file-filter-rules/query"
         payload = {}
         if file_filter is not None:
             for key, value in file_filter.items():
@@ -686,7 +686,7 @@ def cifs_share_show_permissions(client: DMEAPIClient, cifs_share_id: str,
             payload['page_no'] = page_no
         if page_size is not None:
             payload['page_size'] = page_size
-        response = client.post(url, body=payload, params={"cifs_share_id": cifs_share_id})
+        response = client.post(url, body=payload, params={"id": cifs_share_id})
         if response.get('file_filter_rules'):
             result['file'] = response.get('file_filter_rules')
 
