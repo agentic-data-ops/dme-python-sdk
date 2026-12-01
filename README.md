@@ -23,7 +23,7 @@
 │   │       ├── actions_en_US.yaml  # (same structure, English descriptions)
 │   │       ├── funcs_zh_CN.yaml    # Full function docstrings
 │   │       └── funcs_en_US.yaml    # (same structure, English docstrings)
-│   └── actions/            # Action modules (one file per topic, 476 actions)
+│   └── actions/            # Action modules (one file per topic, 494 actions)
 │       ├── aiops.py         # AIOps intelligent operations
 │       ├── backup.py         # Backup management
 │       ├── fcswitch.py       # FC switch management
@@ -124,25 +124,25 @@ pydme storage list --limit 20
 pydme storage disk list --storage_id <id>
 ```
 
-Available topics (476 actions; E2E-tested 420/427, 49 new actions statically verified):
+Available topics (494 actions; E2E-tested 420/427, 49 new actions statically verified):
 
 | Topic | Description | Actions |
 |-------|-------------|:-------:|
 | `protect` | Data protection (protection groups/active-active/replication/snapshots/clones) | 77 |
 | `san` | SAN block storage (LUNs/mapping views/hosts/port groups) | 66 |
 | `storage` | Storage device management (tenants/disks/pools/ports/controllers) | 62 |
-| `nas` | NAS file storage (NFS/CIFS/filesystems/quotas/DTrees) | 61 |
+| `nas` | NAS file storage (NFS/CIFS/filesystems/quotas/DTrees) | 65 |
 | `system` | System management (users/tags/tasks/regions/certificates) | 40 |
-| `aiops` | AIOps (alerts/performance/health/topology) | 26 |
-| `fcswitch` | FC switch management | 19 |
+| `aiops` | AIOps (alerts/performance/health/topology) | 33 |
+| `fcswitch` | FC switch management | 21 |
 | `gfs` | Global file system | 14 |
 | `hci` | Hyper-converged infrastructure (HCI) | 5 |
-| `virt` | Virtualization services (VMs/clusters/datastores/vswitches/GPU) | 58 |
+| `virt` | Virtualization services (VMs/clusters/datastores/vswitches/GPU) | 59 |
 | `server` | Server management (CPU/memory/RAID) | 10 |
 | `tenant` | Tenant self-service (service LUNs/project groups) | 10 |
-| `ipswitch` | IP switch management | 7 |
+| `ipswitch` | IP switch management | 9 |
 | `workflow` | Workflow management | 7 |
-| `kube` | Kubernetes management | 6 |
+| `kube` | Kubernetes management | 8 |
 | `integrate` | Third-party integration (CMDB) | 5 |
 | `backup` | Backup management | 3 |
 
@@ -203,13 +203,13 @@ You can edit this file to customize the risk policy:
 
 ### Covered Risk Actions
 
-Covers **11 topics, 141 high-risk actions**:
+Covers **11 topics, 142 high-risk actions**:
 
 | Topic | Risky Actions | Examples |
 |-------|---------------|----------|
-| `san` | 22 | `lun_delete`, `lun_expand`, `storage_host_unmap_luns` |
-| `protect` | 40 | `snapshot_rollback`, `hypermetro_domain_split`, `replication_group_switch` |
-| `nas` | 22 | `cifs_share_delete`, `filesystem_modify`, `quota_delete` |
+| `san` | 20 | `lun_delete`, `lun_expand`, `storage_host_unmap_luns` |
+| `protect` | 43 | `snapshot_rollback`, `hypermetro_domain_split`, `replication_group_switch` |
+| `nas` | 23 | `cifs_share_delete`, `filesystem_modify`, `quota_delete` |
 | `storage` | 13 | `remove`, `qos_deactivate`, `vstore_delete` |
 | `system` | 9 | `user_delete`, `tag_unbind`, `reset_password` |
 | `fcswitch` | 4 | `zone_delete`, `alias_modify` |

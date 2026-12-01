@@ -856,13 +856,13 @@ def dataturbo_share_show_permissions(client: DMEAPIClient, dataturbo_share_id: s
 
 
 # ============================================================================
-# DPC share (DataTurbo share) subtopic related operations
+# dataturbo_share (DataTurbo share) subtopic related operations
 # ============================================================================
 
-def dpc_share_show_ip_witelist(client: DMEAPIClient, dpc_share_id: str,
-                               ip_address: str = None, permission: str = None,
-                               page_no: int = 1, page_size: int = 10) -> dict:
-    url = "/rest/fileservice/v1/dpc-shares/{dpc_share_id}/ip-whitelist/query"
+def dataturbo_share_show_ip_witelist(client: DMEAPIClient, dataturbo_share_id: str,
+                                     ip_address: str = None, permission: str = None,
+                                     page_no: int = 1, page_size: int = 10) -> dict:
+    url = "/rest/fileservice/v1/dpc-shares/{dataturbo_share_id}/ip-whitelist/query"
 
     payload = {
         'page_no': page_no,
@@ -874,7 +874,7 @@ def dpc_share_show_ip_witelist(client: DMEAPIClient, dpc_share_id: str,
     if permission is not None:
         payload['permission'] = permission
 
-    response = client.post(url, body=payload, params={"dpc_share_id": dpc_share_id})
+    response = client.post(url, body=payload, params={"dataturbo_share_id": dataturbo_share_id})
     return response
 
 
