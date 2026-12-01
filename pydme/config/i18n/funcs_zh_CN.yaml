@@ -908,6 +908,29 @@ fcswitch.port_list: |
             ports: 交换机端口列表 (List),
         }
 
+fcswitch.port_show_detail: |
+    查询指定交换机的端口列表详情
+
+    Args:
+        client: DME API 客户端
+        switch_id: 交换机 ID（必选，对应路径中的 id）
+        port_ids: 端口 ID 列表（必选，最多 100 个）
+        page_no: 分页查询的页码，默认 1
+        page_size: 每页数量，1~1000，默认 20
+
+    Returns:
+        {
+            total: 交换机端口总数 (int),
+            fc_switch_ports: 交换机端口列表 (List),
+            connected_port_count: 已连接设备的交换机端口个数 (int),
+            connected_host_port_count: 远端设备为主机的端口个数 (int),
+            connected_stor_port_count: 远端设备为存储的端口个数 (int),
+            connected_switch_port_count: 远端设备为交换机的端口个数 (int),
+            no_optical_module_port_count: 无光模块端口数量，仅华为和博科类交换机有效 (int),
+            unmanaged_port_count: 已连接未管理设备的交换机端口个数 (int),
+            unconnected_port_count: 未连接的交换机端口个数 (int),
+        }
+
 fcswitch.controller_list: |
     批量查询交换机控制处理器
 

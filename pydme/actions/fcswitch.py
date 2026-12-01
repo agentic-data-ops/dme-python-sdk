@@ -32,21 +32,36 @@ def sync(client: DMEAPIClient, switch_id: str) -> dict:
 
 
 def port_list(client: DMEAPIClient, switch_id: str = None,
-                       port_name: str = None, page_no: int = 1, 
+                       port_name: str = None, page_no: int = 1,
                        page_size: int = 20) -> dict:
     url = "/rest/fcswitchmgmt/v1/fcswitches/ports/query"
-    
+
     payload = {
         'page_no': page_no,
         'page_size': page_size
     }
-    
+
     if switch_id is not None:
         payload['switch_id'] = switch_id
     if port_name is not None:
         payload['port_name'] = port_name
-    
+
     response = client.post(url, body=payload)
+    return response
+
+
+def port_show_detail(client: DMEAPIClient, switch_id: str,
+                     port_ids: list, page_no: int = 1,
+                     page_size: int = 20) -> dict:
+    url = "/rest/fcswitchmgmt/v1/fcswitches/{id}/ports/list"
+
+    payload = {
+        'port_ids': port_ids,
+        'page_no': page_no,
+        'page_size': page_size
+    }
+
+    response = client.post(url, body=payload, params={"id": switch_id})
     return response
 
 

@@ -296,9 +296,9 @@ def datastore_host_relations(client: DMEAPIClient, ds_id: str = None,
 
 def host_port_list(client: DMEAPIClient, host_id: str,
                    uplinkportaggrs_id: str = None) -> dict:
-    url = "/rest/vmmgmt/v1/hosts/{host_id}/ports"
+    url = "/rest/vmmgmt/v1/hosts/{id}/ports"
 
-    params_dict = {"host_id": host_id}
+    params_dict = {"id": host_id}
     if uplinkportaggrs_id is not None:
         params_dict['uplinkportaggrs_id'] = uplinkportaggrs_id
 
@@ -307,16 +307,16 @@ def host_port_list(client: DMEAPIClient, host_id: str,
 
 
 def host_aggr_port_list(client: DMEAPIClient, host_id: str) -> dict:
-    url = "/rest/vmmgmt/v1/hosts/{host_id}/uplink-port-aggrs"
+    url = "/rest/vmmgmt/v1/hosts/{id}/uplink-port-aggrs"
 
-    response = client.get(url, params={"host_id": host_id})
+    response = client.get(url, params={"id": host_id})
     return response
 
 
 def host_logic_port_list(client: DMEAPIClient, host_id: str) -> dict:
-    url = "/rest/vmmgmt/v1/hosts/{host_id}/system-intfs"
+    url = "/rest/vmmgmt/v1/hosts/{id}/system-intfs"
 
-    response = client.get(url, params={"host_id": host_id})
+    response = client.get(url, params={"id": host_id})
     return response
 
 
@@ -329,7 +329,7 @@ def vdisk_create_attach(client: DMEAPIClient, vm_id: str, datastore_id: str,
                         is_indep_disk: bool = True,
                         is_persistent_disk: bool = True,
                         metadata_preallocate: bool = None) -> dict:
-    url = "/rest/vmmgmt/v2/vms/{vm_id}/vdisk/create-and-attach"
+    url = "/rest/vmmgmt/v2/vms/{id}/vdisk/create-and-attach"
 
     body_params = {
         'datastore_id': datastore_id,
@@ -349,7 +349,7 @@ def vdisk_create_attach(client: DMEAPIClient, vm_id: str, datastore_id: str,
     if metadata_preallocate is not None:
         body_params['metadata_preallocate'] = metadata_preallocate
 
-    response = client.post(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.post(url, params={"id": vm_id}, body=body_params)
     return response
 
 
@@ -357,7 +357,7 @@ def vdisk_attach(client: DMEAPIClient, vm_id: str, vdisk_id: str,
                  pci_type: str = "VIRTIO",
                  scsi_command_passthrough: bool = True,
                  io_mode: str = None) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/vdisk/attach"
+    url = "/rest/vmmgmt/v1/vms/{id}/vdisk/attach"
 
     body_params = {
         'vdisk_id': vdisk_id,
@@ -368,25 +368,25 @@ def vdisk_attach(client: DMEAPIClient, vm_id: str, vdisk_id: str,
     if io_mode is not None:
         body_params['io_mode'] = io_mode
 
-    response = client.post(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.post(url, params={"id": vm_id}, body=body_params)
     return response
 
 
 def vdisk_detach(client: DMEAPIClient, vm_id: str, vdisk_id: str) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/vdisk/detach"
+    url = "/rest/vmmgmt/v1/vms/{id}/vdisk/detach"
 
     body_params = {
         'vdisk_id': vdisk_id
     }
 
-    response = client.post(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.post(url, params={"id": vm_id}, body=body_params)
     return response
 
 
 def vdisk_modify(client: DMEAPIClient, virtual_disk_id: str,
                  name: str = None, is_indep_disk: bool = None,
                  is_persistent_disk: bool = None) -> dict:
-    url = "/rest/vmmgmt/v1/vdisks/{virtual_disk_id}"
+    url = "/rest/vmmgmt/v1/vdisks/{id}"
 
     body_params = {}
 
@@ -397,28 +397,28 @@ def vdisk_modify(client: DMEAPIClient, virtual_disk_id: str,
     if is_persistent_disk is not None:
         body_params['is_persistent_disk'] = is_persistent_disk
 
-    response = client.put(url, params={"virtual_disk_id": virtual_disk_id},
+    response = client.put(url, params={"id": virtual_disk_id},
                           body=body_params)
     return response
 
 
 def vdisk_expand(client: DMEAPIClient, vm_id: str, vdisk_id: str,
                  capacity: int) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/vdisk/expand"
+    url = "/rest/vmmgmt/v1/vms/{id}/vdisk/expand"
 
     body_params = {
         'vdisk_id': vdisk_id,
         'capacity': capacity
     }
 
-    response = client.post(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.post(url, params={"id": vm_id}, body=body_params)
     return response
 
 
 def vdisk_delete(client: DMEAPIClient, virtual_disk_id: str) -> dict:
-    url = "/rest/vmmgmt/v1/vdisks/{virtual_disk_id}"
+    url = "/rest/vmmgmt/v1/vdisks/{id}"
 
-    response = client.delete(url, params={"virtual_disk_id": virtual_disk_id})
+    response = client.delete(url, params={"id": virtual_disk_id})
     return response
 
 
@@ -458,9 +458,9 @@ def vswitch_list(client: DMEAPIClient, host_id: str = None,
 
 
 def vswitch_show(client: DMEAPIClient, dvswitch_id: str) -> dict:
-    url = "/rest/vmmgmt/v1/dvswitchs/{dvswitch_id}"
+    url = "/rest/vmmgmt/v1/dvswitchs/{id}"
 
-    response = client.get(url, params={"dvswitch_id": dvswitch_id})
+    response = client.get(url, params={"id": dvswitch_id})
     return response
 
 
@@ -696,7 +696,7 @@ def vm_clone(client: DMEAPIClient, vm_id: str, name: str, location: str,
              guest_customization: dict = None,
              guest_customizations: list = None,
              vm_config: dict = None) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/clone"
+    url = "/rest/vmmgmt/v1/vms/{id}/clone"
 
     body_params = {
         'name': name,
@@ -722,14 +722,14 @@ def vm_clone(client: DMEAPIClient, vm_id: str, name: str, location: str,
     if vm_config is not None:
         body_params['vm_config'] = vm_config
 
-    response = client.post(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.post(url, params={"id": vm_id}, body=body_params)
     return response
 
 
 def vm_modify(client: DMEAPIClient, vm_id: str, name: str = None,
               description: str = None, cpu: dict = None,
               memory: dict = None, os_options: dict = None) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}"
+    url = "/rest/vmmgmt/v1/vms/{id}"
 
     body_params = {}
 
@@ -744,7 +744,7 @@ def vm_modify(client: DMEAPIClient, vm_id: str, name: str = None,
     if os_options is not None:
         body_params['os_options'] = os_options
 
-    response = client.put(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.put(url, params={"id": vm_id}, body=body_params)
     return response
 
 
@@ -814,23 +814,23 @@ def vm_delete(client: DMEAPIClient, vm_ids: list,
 
 
 def vm_vnc_info(client: DMEAPIClient, vm_id: str) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/vnc"
+    url = "/rest/vmmgmt/v1/vms/{id}/vnc"
 
-    response = client.get(url, params={"vm_id": vm_id})
+    response = client.get(url, params={"id": vm_id})
     return response
 
 
 def vm_mount_tools(client: DMEAPIClient, vm_id: str) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/install-tools"
+    url = "/rest/vmmgmt/v1/vms/{id}/install-tools"
 
-    response = client.post(url, params={"vm_id": vm_id}, body={})
+    response = client.post(url, params={"id": vm_id}, body={})
     return response
 
 
 def vm_umount_tools(client: DMEAPIClient, vm_id: str) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/uninstall-tools"
+    url = "/rest/vmmgmt/v1/vms/{id}/uninstall-tools"
 
-    response = client.post(url, params={"vm_id": vm_id}, body={})
+    response = client.post(url, params={"id": vm_id}, body={})
     return response
 
 
@@ -840,7 +840,7 @@ def vm_migrate(client: DMEAPIClient, vm_id: str, location: str, speed: str,
                migrate_vm_time_out: int = 0,
                is_frequency_reduce: bool = False, nics: list = None,
                migrate_transmit_policy: str = None) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/fullmigrate"
+    url = "/rest/vmmgmt/v1/vms/{id}/fullmigrate"
 
     body_params = {
         'location': location,
@@ -863,7 +863,7 @@ def vm_migrate(client: DMEAPIClient, vm_id: str, location: str, speed: str,
     if migrate_transmit_policy is not None:
         body_params['migrate_transmit_policy'] = migrate_transmit_policy
 
-    response = client.post(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.post(url, params={"id": vm_id}, body=body_params)
     return response
 
 
@@ -873,7 +873,7 @@ def vm_migrate_host(client: DMEAPIClient, vm_id: str, location: str,
                     is_frequency_reduce: bool = False,
                     migrate_transmit_policy: str = None,
                     nics: list = None) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/migrate"
+    url = "/rest/vmmgmt/v1/vms/{id}/migrate"
 
     body_params = {
         'location': location
@@ -890,20 +890,20 @@ def vm_migrate_host(client: DMEAPIClient, vm_id: str, location: str,
     if nics is not None:
         body_params['nics'] = nics
 
-    response = client.post(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.post(url, params={"id": vm_id}, body=body_params)
     return response
 
 
 def vm_migrate_storage(client: DMEAPIClient, vm_id: str, speed: int,
                        disks: list) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/migratevol"
+    url = "/rest/vmmgmt/v1/vms/{id}/migratevol"
 
     body_params = {
         'speed': speed,
         'disks': disks
     }
 
-    response = client.post(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.post(url, params={"id": vm_id}, body=body_params)
     return response
 
 
@@ -948,9 +948,9 @@ def vm_import(client: DMEAPIClient, name: str, url: str, os_options: dict,
 
 
 def vm_nic_list(client: DMEAPIClient, vm_id: str) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/nics"
+    url = "/rest/vmmgmt/v1/vms/{id}/nics"
 
-    response = client.get(url, params={"vm_id": vm_id})
+    response = client.get(url, params={"id": vm_id})
     return response
 
 
@@ -992,7 +992,7 @@ def vm_nic_add(client: DMEAPIClient, vm_id: str, port_group_urn: str,
                security_group_id: int = None,
                connect_at_power_on: bool = True,
                link_status: str = None) -> dict:
-    url = "/rest/vmmgmt/v1/vms/{vm_id}/nics"
+    url = "/rest/vmmgmt/v1/vms/{id}/nics"
 
     body_params = {
         'port_group_urn': port_group_urn
@@ -1015,7 +1015,7 @@ def vm_nic_add(client: DMEAPIClient, vm_id: str, port_group_urn: str,
     if link_status is not None:
         body_params['link_status'] = link_status
 
-    response = client.post(url, params={"vm_id": vm_id}, body=body_params)
+    response = client.post(url, params={"id": vm_id}, body=body_params)
     return response
 
 
