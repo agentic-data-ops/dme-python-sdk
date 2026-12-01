@@ -691,6 +691,10 @@ topics:
               description: '查询 DataTurbo 共享管理员权限列表'
               func: dataturbo_share_show_permissions
               params: [dataturbo_share_id, page_no, page_size, user_id, user_name, permission]
+            - name: show_ip_witelist
+              description: '查询 DataTurbo 共享的 IP 白名单'
+              func: dataturbo_share_show_ip_witelist
+              params: [dataturbo_share_id, ip_address, permission, page_no, page_size]
         - name: quota
           description: '文件系统配额的查询、创建、修改与删除'
           actions:
@@ -821,13 +825,6 @@ topics:
               description: '批量删除 KV Cache 库'
               func: kvcache_batch_delete
               params: [ids]
-        - name: dpc_share
-          description: 'DataTurbo 共享 IP 白名单查询'
-          actions:
-            - name: show_ip_witelist
-              description: '查询 DataTurbo 共享的 IP 白名单'
-              func: dpc_share_show_ip_witelist
-              params: [dpc_share_id, ip_address, permission, page_no, page_size]
     - name: protect
       description: '保护 (Protection) 相关操作'
       actions:
