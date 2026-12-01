@@ -232,15 +232,15 @@ topics:
             - name: list
               description: '批量查询 zone'
               func: zone_list
-              params: [zone_name, page_no, page_size]
+              params: [fabric_wwn, name, cfg_name, zone_set, active_status, member_count, sort_key, sort_dir, page_no, page_size]
             - name: create
               description: '创建 zone'
               func: zone_create
-              params: [name, fabric_wwn, vsan_wwn, wwn_members, port_members, fwwn_members, fcid_members, device_alias_members]
+              params: [name, fabric_wwn, vsan_wwn, wwn_members, port_members, fwwn_members, fcid_members, alias_members, device_alias_members]
             - name: modify
               description: '修改 zone'
               func: zone_modify
-              params: [zone_id, zone_name, wwn_members, fwwn_members, port_members, fcid_members, device_alias_members]
+              params: [zone_id, name, wwn_members, alias_members, fwwn_members, port_members, fcid_members, device_alias_members]
             - name: delete
               description: '删除 zone'
               func: zone_delete
@@ -535,42 +535,42 @@ topics:
             - name: list
               description: '查询容器集群列表'
               func: cluster_list
-              params: [id, name, version, ip_address, status, sync_status, platform_id, platform_name, sort_key, sort_dir, page_no, page_size]
+              params: [name, id, version, ip_address, status, sync_status, platform_id, platform_name, sort_key, sort_dir, page_no, page_size]
         - name: node
           description: '容器节点列表查询'
           actions:
             - name: list
               description: '查询容器节点列表'
               func: node_list
-              params: [id, name, cluster_id, pool_id, ip_address, ready_status, scheduling_status, pool_name, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, name, id, pool_id, ip_address, ready_status, scheduling_status, pool_name, sort_key, sort_dir, page_no, page_size]
         - name: pod
           description: '容器组（Pod）列表查询'
           actions:
             - name: list
               description: '查询容器组列表'
               func: pod_list
-              params: [id, name, workload_id, node_id, namespace_name, cluster_name, cluster_id, platform_id, platform_name, namespace_id, ip_address, node_name, running_status, controller, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, namespace_name, name, id, workload_id, node_id, cluster_name, platform_id, platform_name, namespace_id, ip_address, node_name, running_status, controller, sort_key, sort_dir, page_no, page_size]
         - name: namespace
           description: '容器命名空间列表查询'
           actions:
             - name: list
               description: '查询容器命名空间列表'
               func: namespace_list
-              params: [name, cluster_id, status, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, name, status, sort_key, sort_dir, page_no, page_size]
         - name: pvc
           description: '容器持久卷声明（PVC）列表查询'
           actions:
             - name: list
               description: '查询容器持久卷声明列表'
               func: pvc_list
-              params: [name, namespace_name, cluster_name, cluster_id, platform_id, platform_name, namespace_id, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, namespace_name, name, cluster_name, platform_id, platform_name, namespace_id, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
         - name: pv
           description: '容器持久卷（PV）列表查询'
           actions:
             - name: list
               description: '查询容器持久卷列表'
               func: pv_list
-              params: [id, name, cluster_name, cluster_id, platform_id, platform_name, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
+              params: [cluster_id, name, id, cluster_name, platform_id, platform_name, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
         - name: node_pool
           description: '容器节点池列表查询'
           actions:
@@ -673,7 +673,7 @@ topics:
             - name: list
               description: '查询 NFS 共享列表'
               func: nfs_share_list
-              params: [id_in_storage, name, share_path, exact_share_path, device_name, storage_id, tier_name, owning_dtree_name, fs_name, fs_id, owning_dtree_id, vstore_name, page_no, page_size, sort_key, sort_dir, support_provisioning, namespace_id, namespace_name, dc_id, dc_name, zone_id, zone_name, zone_ip]
+              params: [id_in_storage, name, share_path, exact_share_path, device_name, manufacturer, storage_id, tier_name, owning_dtree_name, fs_name, fs_id, owning_dtree_id, vstore_name, page_no, page_size, sort_key, sort_dir, support_provisioning, namespace_id, namespace_name, dc_id, dc_name, zone_id, zone_name, zone_ip, scope]
             - name: show
               description: '查询指定 NFS 共享详情'
               func: nfs_share_show
@@ -777,7 +777,7 @@ topics:
             - name: list
               description: '批量查询文件系统'
               func: filesystem_list
-              params: [page_no, page_size, sort_dir, sort_key, name, fs_raw_id, storage_id]
+              params: [page_no, page_size, sort_dir, sort_key, name, is_associated_qos, qos_id, storage_name, manufacturer, storage_pool_name, storage_pool_id, tier_name, tier_id, vstore_name, vstore_raw_id, project_name, project_id, storage_id, fs_raw_id, health_status, running_status, alloc_type, type, protection, dc_id, dc_name, zone_id, product_name, description, tag_filters]
             - name: show
               description: '查询指定文件系统详情'
               func: filesystem_show
@@ -793,7 +793,7 @@ topics:
             - name: create
               description: '自定义创建文件系统'
               func: filesystem_create
-              params: [storage_id, pool_raw_id, filesystem_specs, vstore_id, zone_id, task_remarks, gfs_group_id, automatic_update_time, atime_update_mode, schedule_name, quota_switch, vaai_switch, initial_distribute_policy, capacity_threshold]
+              params: [storage_id, pool_raw_id, filesystem_specs, vstore_id, zone_id, task_remarks, gfs_group_id, automatic_update_time, atime_update_mode, schedule_name, quota_switch, vaai_switch, initial_distribute_policy, capacity_threshold, tuning, create_cifs_share_param, create_nfs_share_param, create_dpc_share_param, owning_controller, snapshot_expired_enabled, checksum_enabled, ads_enabled, security_mode, nas_locking_policy, capacity_autonegotiation, worm, snapshot_reserved_space_percentage, periodic_snapshots_limit, snapshot_dir_visible, object_service_optimization, case_sensitive, audit_log_rules, unix_permissions]
             - name: query_available
               description: '查询可用的文件系统'
               func: filesystem_query_available
@@ -801,7 +801,7 @@ topics:
             - name: modify
               description: '修改指定文件系统'
               func: filesystem_modify
-              params: [file_system_id, name, description, capacity, capacity_threshold, initial_distribute_policy, automatic_update_time, atime_update_mode, quota_switch, vaai_switch, owning_controller, task_remarks]
+              params: [file_system_id, name, description, capacity, capacity_threshold, initial_distribute_policy, automatic_update_time, atime_update_mode, quota_switch, vaai_switch, owning_controller, snapshot_expired_enabled, checksum_enabled, ads_enabled, security_mode, nas_locking_policy, snapshot_reserved_space_percentage, periodic_snapshots_limit, snapshot_dir_visible, tuning, capacity_autonegotiation, worm, task_remarks, audit_log_rules, unix_permissions]
         - name: namespace
           description: '文件系统命名空间的查询、创建、修改与删除'
           actions:
@@ -934,7 +934,7 @@ topics:
             - name: delete
               description: '批量删除双活一致性组'
               func: hypermetro_group_delete
-              params: [ids, is_self_adapt, delete_mode]
+              params: [ids, delete_mode, is_self_adapt]
             - name: add_pairs
               description: '双活一致性组添加成员 Pair（异步任务接口）'
               func: hypermetro_group_add_pairs
@@ -969,7 +969,7 @@ topics:
             - name: create
               description: '创建双活 Pair'
               func: hypermetro_pair_create
-              params: [create_mode, lun_pairs, lun_ids, remote_storage_pool_id, remote_vstore_id, remote_resource_name_rule, name_prefix, name_suffix, local_storage_id, domain_id, speed, bandwidth, service_assurance_policy, isolation_threshold_time, recovery_policy]
+              params: [create_mode, local_storage_id, domain_id, lun_ids, lun_pairs, remote_storage_pool_id, remote_vstore_id, remote_resource_name_rule, name_prefix, name_suffix, speed, bandwidth, service_assurance_policy, isolation_threshold_time, recovery_policy, first_sync_policy, consistency_group_info]
             - name: modify
               description: '修改双活 Pair'
               func: hypermetro_pair_modify
@@ -1620,7 +1620,7 @@ topics:
           - name: remove
             description: '批量移除存储设备。'
             func: remove
-            params: [storage_ids]
+            params: [ids]
           - name: sync
             description: '同步存储设备信息，该接口为异步消息。'
             func: sync
@@ -1628,7 +1628,7 @@ topics:
           - name: modify
             description: '修改存储设备（仅支持修改录入的离线存储设备信息）'
             func: modify
-            params: [storage_id, name, location, ext_attrs]
+            params: [storage_id, name, ip, vendor, model, version, patch_version, location, maintenance_start, maintenance_overtime, total_capacity, total_effective_capacity, total_pool_capacity, used_capacity, free_capacity, subscription_capacity, tag_ids]
           - name: get_passphrase
             description: '获取存储设备访问的令牌'
             func: get_passphrase
@@ -1658,7 +1658,7 @@ topics:
             - name: list
               description: '查询存储设备的硬盘信息列表'
               func: disk_list
-              params: [storage_id]
+              params: [storage_id, ids, name, slot_number, bom_id, health_status, physical_type, new_physical_type, capacity, role, disk_pool_name, disk_pool_id, storage_pool_id, bar_code, sn, speed, storage_ip, management_ip, node_name, virtual_disk, status, enclosure_name, zone_id, sort_key, sort_dir, page_no, page_size]
         - name: pool
           description: '存储设备存储池查询'
           actions:
@@ -1693,7 +1693,7 @@ topics:
             - name: list
               description: '查询指定存储设备的应用类型'
               func: app_type_list
-              params: [storage_id]
+              params: [storage_id, create_type, template_type, pool_id]
         - name: controller
           description: '存储设备控制器查询'
           actions:
@@ -1728,11 +1728,11 @@ topics:
             - name: list
               description: '批量查询存储设备租户信息。'
               func: vstore_list
-              params: [storage_id, name, page_no, page_size]
+              params: [storage_id, name, page_no, page_size, raw_id, id, qos_id, is_associated_qos, storage_ip, storage_name, zone_id, status, nas_capacity_quota_alarm_switch, sort_key, sort_dir]
             - name: show
               description: '查询租户详情。'
               func: vstore_show
-              params: [vstore_id]
+              params: [id]
             - name: create
               description: '创建租户。OceanStor Dorado v3设备不支持该功能。'
               func: vstore_create
@@ -1740,11 +1740,11 @@ topics:
             - name: modify
               description: '修改指定租户，该操作会修改存储设备上指定的租户。'
               func: vstore_modify
-              params: [vstore_id, name, san_capacity_quota, nas_capacity_quota, description, nas_capacity_quota_alarm_switch, nas_capacity_quota_alarm_threshold]
+              params: [id, name, san_capacity_quota, nas_capacity_quota, description, nas_capacity_quota_alarm_switch, nas_capacity_quota_alarm_threshold]
             - name: delete
               description: '批量删除租户，该操作会删除存储设备上指定的租户。该API可能会直接或间接影响现网业务运行，导致业务中断、关键数据丢失等，请谨慎操作。'
               func: vstore_delete
-              params: [vstore_ids]
+              params: [ids]
         - name: initiator
           description: '存储侧启动器对象的查询、修改与删除'
           actions:
@@ -1770,7 +1770,7 @@ topics:
             - name: create_local_user
               description: '创建本地认证用户'
               func: account_create_local_user
-              params: [storage_id, name, account_password, primary_group_raw_id, description, group_names, vstore_id]
+              params: [storage_id, name, password, primary_group_raw_id, description, group_names, vstore_id]
             - name: create_unix_user
               description: '创建指定存储设备 UNIX 认证用户'
               func: account_create_unix_user
@@ -1923,7 +1923,7 @@ topics:
           - name: login
             description: '认证用户登录'
             func: login
-            params: [username, password, grant_type]
+            params: []
           - name: logout
             description: '注销当前已经登录的三方会话或普通会话。'
             func: logout
@@ -1935,7 +1935,7 @@ topics:
           - name: certificate
             description: '获取DME证书。'
             func: certificate
-            params: []
+            params: [service_type]
           - name: reset_password
             description: '根据指定用户名重置指定用户的密码，重置不需要原始密码，因此，执行该接口的三方用户角色权限必须是安全管理员角色。'
             func: reset_password
@@ -2150,11 +2150,11 @@ topics:
             - name: change_tier
               description: '批量更新 LUN 的服务等级'
               func: lun_change_tier
-              params: [volume_ids, tier_id]
+              params: [volume_ids, service_level_id, attributes_auto_change, task_remarks]
             - name: bind_tier
               description: 'LUN 关联服务等级'
               func: lun_bind_tier
-              params: [volume_id, tier_id]
+              params: [volume_ids, service_level_id, attributes_auto_change, task_remarks]
             - name: unbind_tier
               description: '解除 LUN 与服务等级关联'
               func: lun_unbind_tier

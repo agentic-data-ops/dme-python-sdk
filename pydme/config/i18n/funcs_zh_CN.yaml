@@ -1053,7 +1053,7 @@ fcswitch.zone_modify: |
     Args:
         client: DME API 客户端
         zone_id: Zone ID（必选，string，正则 ^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$|^[a-fA-F0-9]{32}$）
-        zone_name: Zone 名称（可选，string，1~64 个字符，正则 ^[A-Za-z][A-Za-z0-9_^$\-]*$）
+        name: Zone 名称（可选，string，1~64 个字符，正则 ^[A-Za-z][A-Za-z0-9_^$\-]*$）
         wwn_members: WWN 成员修改（可选，ModifyWwnMembersRequest 对象）。参数格式如下：{
                 added_members: 增加的 WWN 成员 (可选, List<string>, 数组最大成员个数: 100),
                 removed_members: 移除的 WWN 成员 (可选, List<string>, 数组最大成员个数: 100),
@@ -4764,6 +4764,8 @@ protect.hypermetro_pair_create: |
         service_assurance_policy: 业务保障策略，可选值：data_reliability_preferred, service_continuity_preferred
         isolation_threshold_time: 隔离阈值（毫秒），当 service_assurance_policy 为 service_continuity_preferred 时必传
         recovery_policy: 恢复策略，可选值：automatic, manual
+        first_sync_policy: 初始同步策略（可选，string）。可选值：auto_sync（自动同步）, manual_sync（手动同步）, not_sync（不同步）
+        consistency_group_info: 一致性组信息（可选，ConsistencyGroup 对象）。当设备类型为 OceanStor V3/V5 时有效
 
     Returns:
         {
@@ -8512,7 +8514,7 @@ storage.vstore_list: |
     Args:
         client: DME API 客户端
         raw_id: 所属租户在设备中的ID (可选, string, 1~256个字符)
-        vstore_id: 租户ID (可选, string, 1~64个字符)
+        id: 租户ID (可选, string, 1~64个字符)
         qos_id: QoS策略ID (可选, string, 1~64个字符)
         is_associated_qos: 租户是否已关联QoS (可选, boolean, true,false)
         name: 所属租户名称，支持模糊查询 (可选, string, 1~256个字符)
@@ -10253,7 +10255,7 @@ tenant.lun_change_tier: |
     Args:
         client: DME API 客户端
         volume_ids: LUN 列表 (List<string>, 数组最大成员个数: 1000)。
-        tier_id: 服务等级 ID (string, 1~64个字符)。
+        service_level_id: 服务等级 ID (string, 1~64个字符)。
         attributes_auto_change: 是否根据服务等级参数刷新 LUN 属性 (boolean)。可选值：true (自动更新), false (不自动更新)。
         task_remarks: 异步任务备注信息 (string, 最多1024个字符)。
 
@@ -10268,9 +10270,10 @@ tenant.lun_bind_tier: |
 
     Args:
         client: DME API 客户端
-        volume_id: LUN ID
-        tier_id: 服务等级 ID
+        volume_ids: LUN 列表 (List<string>, 数组最大成员个数: 1000)
+        service_level_id: 服务等级 ID (string, 1~64个字符)
         attributes_auto_change: 是否根据服务等级参数刷新 LUN 属性（可选，true/false）
+        task_remarks: 异步任务备注信息（可选，string，最多1024个字符）
 
     Returns:
         {

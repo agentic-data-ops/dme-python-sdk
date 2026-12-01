@@ -39,13 +39,13 @@ def lun_create(client: DMEAPIClient, volumes: list,
 
 
 def lun_change_tier(client: DMEAPIClient, volume_ids: list,
-                                tier_id: str, attributes_auto_change: bool = None,
+                                service_level_id: str, attributes_auto_change: bool = None,
                                 task_remarks: str = None) -> dict:
     url = "/rest/blockservice/v1/volumes/update-service-level"
 
     payload = {
         'volume_ids': volume_ids,
-        'service_level_id': tier_id
+        'service_level_id': service_level_id
     }
 
     if attributes_auto_change is not None:
@@ -58,17 +58,21 @@ def lun_change_tier(client: DMEAPIClient, volume_ids: list,
     return response
 
 
-def lun_bind_tier(client: DMEAPIClient, volume_id: str,
-                       tier_id: str, attributes_auto_change: bool = None) -> dict:
+def lun_bind_tier(client: DMEAPIClient, volume_ids: list,
+                       service_level_id: str, attributes_auto_change: bool = None,
+                       task_remarks: str = None) -> dict:
     url = "/rest/blockservice/v1/volumes/add-to-service-level"
 
     payload = {
-        'volume_ids': [volume_id],
-        'service_level_id': tier_id
+        'volume_ids': volume_ids,
+        'service_level_id': service_level_id
     }
 
     if attributes_auto_change is not None:
         payload['attributes_auto_change'] = attributes_auto_change
+
+    if task_remarks is not None:
+        payload['task_remarks'] = task_remarks
 
     response = client.post(url, body=payload)
     return response
