@@ -729,3 +729,121 @@ def topology_query_graph_path(client: DMEAPIClient, entry_res_type: str, entry_r
 
     response = client.post(url, body=payload)
     return response
+
+
+# ============ Issue (workbench) subtopic functions ============
+
+
+def issue_create(client: DMEAPIClient, name: str, description: str,
+                 severity: str, occur_time_start: int, occur_time_end: int,
+                 enable_auto_diagnose: bool = None) -> dict:
+    url = "/rest/issuemgmt/v1/issues"
+
+    body_params = {
+        'name': name,
+        'description': description,
+        'severity': severity,
+        'occur_time_start': occur_time_start,
+        'occur_time_end': occur_time_end
+    }
+
+    if enable_auto_diagnose is not None:
+        body_params['enable_auto_diagnose'] = enable_auto_diagnose
+
+    response = client.post(url, body=body_params)
+    return response
+
+
+def issue_show(client: DMEAPIClient, issue_id: str) -> dict:
+    url = "/rest/issuemgmt/v1/issues/{id}"
+
+    response = client.get(url, params={"id": issue_id})
+    return response
+
+
+def issue_update(client: DMEAPIClient, issue_id: str,
+                 process_status: str, process_conclusion: str) -> dict:
+    url = "/rest/issuemgmt/v1/issues/{id}"
+
+    body_params = {
+        'process_status': process_status,
+        'process_conclusion': process_conclusion
+    }
+
+    response = client.put(url, body=body_params, params={"id": issue_id})
+    return response
+
+
+def issue_delete(client: DMEAPIClient, issue_id: str) -> dict:
+    url = "/rest/issuemgmt/v1/issues/{id}"
+
+    response = client.delete(url, params={"id": issue_id})
+    return response
+
+
+def issue_close(client: DMEAPIClient, issue_id: str) -> dict:
+    url = "/rest/issuemgmt/v1/issues/{id}/close"
+
+    response = client.put(url, params={"id": issue_id})
+    return response
+
+
+def issue_list(client: DMEAPIClient, name: str = None,
+               issue_source: str = None, severity: str = None,
+               occur_time_start: int = None, occur_time_end: int = None,
+               create_time_range: dict = None, status: str = None,
+               device_id: str = None, device_source: str = None,
+               object_type: str = None, object_id: str = None,
+               object_name: str = None, creator: str = None,
+               conclusion: str = None,
+               page_no: int = 1, page_size: int = 20,
+               sort_dir: str = None, sort_key: str = None) -> dict:
+    url = "/rest/issuemgmt/v1/issues/query"
+
+    body_params = {
+        'page_no': page_no,
+        'page_size': page_size
+    }
+
+    if name is not None:
+        body_params['name'] = name
+    if issue_source is not None:
+        body_params['issue_source'] = issue_source
+    if severity is not None:
+        body_params['severity'] = severity
+    if occur_time_start is not None:
+        body_params['occur_time_start'] = occur_time_start
+    if occur_time_end is not None:
+        body_params['occur_time_end'] = occur_time_end
+    if create_time_range is not None:
+        body_params['create_time_range'] = create_time_range
+    if status is not None:
+        body_params['status'] = status
+    if device_id is not None:
+        body_params['device_id'] = device_id
+    if device_source is not None:
+        body_params['device_source'] = device_source
+    if object_type is not None:
+        body_params['object_type'] = object_type
+    if object_id is not None:
+        body_params['object_id'] = object_id
+    if object_name is not None:
+        body_params['object_name'] = object_name
+    if creator is not None:
+        body_params['creator'] = creator
+    if conclusion is not None:
+        body_params['conclusion'] = conclusion
+    if sort_dir is not None:
+        body_params['sort_dir'] = sort_dir
+    if sort_key is not None:
+        body_params['sort_key'] = sort_key
+
+    response = client.post(url, body=body_params)
+    return response
+
+
+def issue_show_process_records(client: DMEAPIClient, issue_id: str) -> dict:
+    url = "/rest/issuemgmt/v1/issues/{id}/records"
+
+    response = client.get(url, params={"id": issue_id})
+    return response

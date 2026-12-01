@@ -32,6 +32,7 @@
     "kvcache_batch_delete",
     "kvcache_modify",
     "namespace_delete",
+    "namespace_delete_dpc_clients_auth",
     "namespace_modify",
     "nfs_share_delete",
     "nfs_share_modify",

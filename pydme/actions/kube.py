@@ -249,3 +249,53 @@ def pv_list(client: DMEAPIClient, cluster_id: str = None,
 
     response = client.post(url, body=payload)
     return response
+
+
+def node_pool_list(client: DMEAPIClient, name: str = None) -> dict:
+    url = "/rest/dmecaasmgmt/v1/node-pools/query-list"
+
+    payload = {}
+    if name is not None:
+        payload['name'] = name
+
+    response = client.post(url, body=payload)
+    return response
+
+
+def platform_list(client: DMEAPIClient, name: str = None,
+                  hci_id: str = None, hci_name: str = None,
+                  is_hci: str = None, ip_address: str = None,
+                  version: str = None, connection_status: list = None,
+                  sync_status: list = None, sort_dir: str = None,
+                  sort_key: str = None,
+                  page_no: int = 1, page_size: int = 20) -> dict:
+    url = "/rest/dmecaasmgmt/v1/platforms/query-list"
+
+    payload = {
+        'page_no': page_no,
+        'page_size': page_size
+    }
+
+    if name is not None:
+        payload['name'] = name
+    if hci_id is not None:
+        payload['hci_id'] = hci_id
+    if hci_name is not None:
+        payload['hci_name'] = hci_name
+    if is_hci is not None:
+        payload['is_hci'] = is_hci
+    if ip_address is not None:
+        payload['ip_address'] = ip_address
+    if version is not None:
+        payload['version'] = version
+    if connection_status is not None:
+        payload['connection_status'] = connection_status
+    if sync_status is not None:
+        payload['sync_status'] = sync_status
+    if sort_dir is not None:
+        payload['sort_dir'] = sort_dir
+    if sort_key is not None:
+        payload['sort_key'] = sort_key
+
+    response = client.post(url, body=payload)
+    return response

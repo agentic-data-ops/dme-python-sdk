@@ -1631,24 +1631,27 @@ def vlan_create(client: DMEAPIClient, name: str, vlan_id: int,
     return response
 
 
-def vlan_delete(client: DMEAPIClient, vlan_id: str) -> dict:
-    url = "/rest/vlanmgmt/v1/vlans/{vlan_id}"
+def vlan_delete(client: DMEAPIClient, vlan_ids: list) -> dict:
+    url = "/rest/vlanmgmt/v1/vlans/delete"
 
-    response = client.delete(url, params={"vlan_id": vlan_id})
+    body_params = {
+        'ids': vlan_ids
+    }
+
+    response = client.post(url, body=body_params)
     return response
 
 
-def vlan_modify(client: DMEAPIClient, vlan_id: str, name: str = None,
-                description: str = None) -> dict:
-    url = "/rest/vlanmgmt/v1/vlans/{vlan_id}"
+def vlan_modify(client: DMEAPIClient, vlan_ids: list, mtu: int) -> dict:
+    url = "/rest/vlanmgmt/v1/vlans/modify"
 
-    body_params = {}
-    if name is not None:
-        body_params['name'] = name
-    if description is not None:
-        body_params['description'] = description
+    body_params = {
+        'modify_vlan_list': [
+            {'id': vlan_id, 'mtu': mtu} for vlan_id in vlan_ids
+        ]
+    }
 
-    response = client.put(url, body=body_params, params={"vlan_id": vlan_id})
+    response = client.put(url, body=body_params)
     return response
 
 

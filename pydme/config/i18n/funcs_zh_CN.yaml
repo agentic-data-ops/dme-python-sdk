@@ -9066,13 +9066,13 @@ storage.vlan_create: |
         }，包含新创建的 VLAN ID
 
 storage.vlan_delete: |
-    删除 VLAN
+    批量删除 VLAN
 
-    注意：仅支持 OceanStor A800、A600 系列存储。
+    注意：仅支持 OceanStor A800、A600 系列存储。该操作可能导致业务中断，请谨慎操作。
 
     Args:
         client: DME API 客户端
-        vlan_id: VLAN ID
+        vlan_ids: 待删除 VLAN ID 列表（必填，1~100 个，32 位十六进制 ID，支持 JSON 数组或逗号分隔）
 
     Returns:
         {
@@ -9080,15 +9080,14 @@ storage.vlan_delete: |
         }
 
 storage.vlan_modify: |
-    修改 VLAN
+    批量修改 VLAN
 
-    注意：仅支持 OceanStor A800、A600 系列存储。
+    修改 VLAN 的最大传输单元（MTU）。注意：仅支持 OceanStor A800、A600 系列存储。
 
     Args:
         client: DME API 客户端
-        vlan_id: VLAN ID
-        name: VLAN 名称（可选）
-        description: VLAN 描述（可选）
+        vlan_ids: 待修改 VLAN ID 列表（必填，1~100 个，32 位十六进制 ID，支持 JSON 数组或逗号分隔）
+        mtu: 最大传输单元（必填，1280~9000，单位字节，不能大于父端口的 MTU）
 
     Returns:
         {
@@ -11451,4 +11450,410 @@ workflow.instance_step_log: |
     Returns:
         {
             logs: 步骤日志列表 (List，最多 6000 条),
+        }
+aiops.issue_create: |
+    创建新问题
+
+    对故障设备、故障对象名称以及问题进行描述。
+
+    Args:
+        client: DME API 客户端
+        name: 问题名称（必填，1~256 个字符，不能以空白开头/结尾，不能包含 |;&$!<>\\）
+        description: 问题描述（必填，1~512 个字符，对故障设备、故障对象名称以及问题进行描述）
+        severity: 问题严重级别（必填）。可选值：critical (紧急), major (重要), minor (次要)
+        occur_time_start: 问题发生时段开始时间（必填，毫秒级 UTC 时间戳）
+        occur_time_end: 问题发生时段结束时间（必填，毫秒级 UTC 时间戳）
+        enable_auto_diagnose: 是否启用故障智能体自动诊断（可选，默认 false）。可选值：true, false
+
+    Returns:
+        {
+            issue_id: 问题 ID (string, 1~128个字符),
+        }
+
+aiops.issue_list: |
+    查询问题列表
+
+    根据过滤条件查询问题列表。
+
+    Args:
+        client: DME API 客户端
+        name: 问题名称（可选，支持模糊过滤）
+        issue_source: 问题来源（可选）。可选值：alarm (告警自动诊断), user_defined (用户自定义)
+        severity: 问题严重级别（可选）。可选值：critical (紧急), major (重要), minor (次要)
+        occur_time_start: 问题发生时段开始时间（可选，毫秒级 UTC 时间戳）
+        occur_time_end: 问题发生时段结束时间（可选，毫秒级 UTC 时间戳）
+        create_time_range: 问题创建时间统计范围（可选，JSON 对象）。参数格式如下：{
+                time_type: 统计问题时间段类型 (必选)。可选值：all (统计全部), last_week (最近一周), last_month (最近一月), last_year (最近一年), custom (自定义),
+                start_time: 自定义时间段起始时间 (可选，仅 time_type 为 custom 时有效，毫秒级 UTC 时间戳),
+                end_time: 自定义时间段结束时间 (可选，仅 time_type 为 custom 时有效，毫秒级 UTC 时间戳),
+             }
+        status: 处理状态（可选）。可选值：pending_diagnosis (待诊断), diagnosing (诊断中), diagnosed (已诊断), recovering (恢复中), recovered (已恢复), pending_close (待关闭), closed (已关闭)
+        device_id: 来源设备 ID（可选，精确匹配）
+        device_source: 来源设备（可选，支持模糊搜索）
+        object_type: 故障对象类型（可选）。可选值：disk (硬盘), port (端口), storage_pool (存储池), disk_pool (硬盘域), enclosure (机框), expboard (级联板), iom (接口模块), controller (控制器), fan (风扇), power (电源), bbu (BBU), lun (LUN), host (主机), app (应用), vm (虚拟机), filesystem (文件系统), ip_client (IP客户端), dpc_client (DPC客户端), storage_device (存储设备), storage_node (节点), storage_interface (网口), sys_namespcace (命名空间)
+        object_id: 故障对象 ID（可选，精确匹配）
+        object_name: 故障对象名称（可选，支持模糊过滤）
+        creator: 创建者（可选，支持精确匹配）
+        conclusion: 问题当前处理结论（可选，支持模糊搜索）
+        page_no: 分页查询的起始页码，1~1000，默认 1
+        page_size: 分页查询的个数，1~1000，默认 20
+        sort_dir: 排序方式（可选）。可选值：asc (升序), desc (降序)
+        sort_key: 排序字段（可选）。可选值：create_time (问题创建时间)
+
+    Returns:
+        {
+            total: 总数量 (integer, 0~100000),
+            issues: 问题列表 (List<Issue>)。参数格式如下：[{
+                id: 问题ID (string),
+                name: 问题名称 (string),
+                description: 问题描述 (string),
+                issue_source: 问题来源。可选值：alarm, user_defined,
+                severity: 问题严重级别。可选值：critical, major, minor,
+                occur_time_start: 发生时段开始时间 (string, 毫秒级UTC时间戳),
+                occur_time_end: 发生时段结束时间 (string, 毫秒级UTC时间戳),
+                create_time: 创建时间 (string, 毫秒级UTC时间戳),
+                creator: 创建者 (string),
+                device_id: 来源设备ID (string, 仅 issue_source 为 alarm 时返回),
+                device_source: 来源设备 (string, 仅 issue_source 为 alarm 时返回),
+                object_type: 故障对象类型 (string, 仅 issue_source 为 alarm 时返回),
+                object_id: 故障对象ID (string, 仅 issue_source 为 alarm 时返回),
+                object_name: 故障对象名称 (string, 仅 issue_source 为 alarm 时返回),
+                stage: 问题当前处理阶段。可选值：diagnosis, recovery, check,
+                status: 问题当前处理状态。可选值：pending_diagnosis, diagnosing, diagnosed, recovering, recovered, pending_close, closed,
+                conclusion: 问题当前处理结论 (string),
+                process_time: 问题最新处理时间 (string, 毫秒级UTC时间戳),
+                auto_diagnose_enabled: 是否已启用自动诊断 (boolean, 默认false),
+             }, ...],
+        }
+
+aiops.issue_show: |
+    查询问题详情
+
+    查询问题详细信息。
+
+    Args:
+        client: DME API 客户端
+        issue_id: 问题 ID（必填，1~128 个字符）
+
+    Returns:
+        {
+            id: 问题ID (string),
+            name: 问题名称 (string),
+            description: 问题描述 (string),
+            issue_source: 问题来源。可选值：alarm (告警自动诊断), user_defined (用户自定义),
+            severity: 问题严重级别。可选值：critical (紧急), major (重要), minor (次要),
+            occur_time_start: 发生时段开始时间 (string, 毫秒级UTC时间戳),
+            occur_time_end: 发生时段结束时间 (string, 毫秒级UTC时间戳),
+            create_time: 创建时间 (string, 毫秒级UTC时间戳),
+            creator: 创建者 (string),
+            device_id: 来源设备ID (string, 仅 issue_source 为 alarm 时返回),
+            device_source: 来源设备 (string, 仅 issue_source 为 alarm 时返回),
+            object_type: 故障对象类型 (string, 仅 issue_source 为 alarm 时返回),
+            object_id: 故障对象ID (string, 仅 issue_source 为 alarm 时返回),
+            object_name: 故障对象名称 (string, 仅 issue_source 为 alarm 时返回),
+            stage: 问题当前处理阶段。可选值：diagnosis, recovery, check,
+            status: 问题当前处理状态。可选值：pending_diagnosis, diagnosing, diagnosed, recovering, recovered, pending_close, closed,
+            conclusion: 问题当前处理结论 (string),
+            process_time: 问题最新处理时间 (string, 毫秒级UTC时间戳),
+            auto_diagnose_enabled: 是否已启用自动诊断 (boolean, 默认false),
+        }
+
+aiops.issue_update: |
+    更新问题
+
+    更新问题处理状态和结论，已关闭问题不允许更新。
+
+    Args:
+        client: DME API 客户端
+        issue_id: 问题 ID（必填，1~128 个字符）
+        process_status: 问题状态（必填）。可选值：pending_diagnosis (待诊断), diagnosing (诊断中), diagnosed (已诊断), recovering (恢复中), recovered (已恢复), pending_close (待关闭)
+        process_conclusion: 处理结论（必填，1~512 个字符，不能以空白开头/结尾，不能包含 |;&$!<>\\）
+
+    Returns:
+        {
+            message: 操作结果 (string, 1~512个字符),
+        }
+
+aiops.issue_close: |
+    关闭问题
+
+    关闭指定问题。
+
+    Args:
+        client: DME API 客户端
+        issue_id: 问题 ID（必填，1~128 个字符）
+
+    Returns:
+        {
+            message: 操作结果 (string, 1~512个字符),
+        }
+
+aiops.issue_delete: |
+    删除问题
+
+    删除指定问题。
+
+    Args:
+        client: DME API 客户端
+        issue_id: 问题 ID（必填，1~128 个字符）
+
+    Returns:
+        {
+            message: 操作结果 (string, 1~512个字符),
+        }
+
+aiops.issue_show_process_records: |
+    查询问题处理历史记录
+
+    查询问题处理历史记录列表。
+
+    Args:
+        client: DME API 客户端
+        issue_id: 问题 ID（必填，1~128 个字符）
+
+    Returns:
+        {
+            total: 总数量 (integer, 0~10000),
+            records: 问题处理历史记录列表 (List<Record>)。参数格式如下：[{
+                process_stage: 处理阶段。可选值：diagnosis (诊断), recovery (恢复), check (检查),
+                process_status: 处理状态。可选值：pending_diagnosis (待诊断), diagnosing (诊断中), diagnosed (已诊断), recovering (恢复中), recovered (已恢复), pending_close (待关闭), closed (已关闭),
+                process_conclusion: 处理结论 (string),
+                process_time: 处理时间 (string, 毫秒级UTC时间戳),
+                process_actor: 处理者 (string),
+                process_task_id: 问题处理任务ID (string),
+             }, ...],
+        }
+
+fcswitch.fru_list: |
+    查询交换机 FRU
+
+    查询 FC 交换机的 FRU（现场可更换单元）信息。
+
+    Args:
+        client: DME API 客户端
+        switch_id: 交换机的 ID（可选，1~64 个字符）
+        type: FRU 的类型（可选）。可选值：cp (控制处理器), chassis (机箱), fan (风扇), power_supply (电源), other_cp (其它控制器), wwn (wwn卡), switch_blade (交换机刀片), core_blade (核心刀片), application_blade (应用刀片), other (其它), unknown (未知)
+        status: FRU 的状态（可选）。可选值：open (开启), close (关闭), faulty (故障), other (其它), unknown (未知)
+        slot: FRU 的槽位号（可选，0~1024）
+        supplier_id: 供应商的 ID（可选，1~256 个字符）
+        supplier_part_num: 供应商的零件编号（可选，1~256 个字符）
+        supplier_serial_num: 供应商的序列号（可选，1~128 个字符）
+        supplier_rev_code: 供应商的版本编号（可选，1~256 个字符）
+        page_no: 分页查询的开始页，1~65535，默认 1
+        page_size: 每页数量，1~1000，默认 20
+
+    Returns:
+        {
+            total: FRU总数 (int32),
+            fru_list: FRU信息列表 (List<SwitchFruInfo>)。参数格式如下：[{
+                id: FRU的ID (string),
+                switch_id: 交换机的ID (string),
+                type: FRU的类型。可选值：cp, chassis, fan, power_supply, other_cp, wwn, switch_blade, core_blade, application_blade, other, unknown,
+                status: FRU的状态。可选值：open, close, faulty, other, unknown,
+                slot: FRU的槽位号 (int32, 0~1024),
+                supplier_id: 供应商的ID (string),
+                supplier_part_num: 供应商的零件编号 (string),
+                supplier_serial_num: 供应商的序列号 (string),
+                supplier_rev_code: 供应商的版本编号 (string),
+                power_consumption: 电源的功耗 (string),
+             }, ...],
+        }
+
+ipswitch.zone_list: |
+    查询 IP 交换机 Zone 列表
+
+    查询指定 IP 交换机的 Zone 列表。
+
+    Args:
+        client: DME API 客户端
+        switch_id: 交换机 ID（必填，1~64 个字符，十六进制）
+        zone_name: Zone 名称（可选，1~256 个字符）
+        default_zone_enable: 默认域的使能状态（可选，布尔值）
+        page_no: 分页查询起始页，1~100000，默认 1
+        page_size: 每页查询条数，1~100，默认 20
+        sort_key: 排序字段（可选）。可选值：host_num (主机数量)
+        sort_dir: 排序方向（可选）。可选值：asc (升序), desc (降序)
+
+    Returns:
+        {
+            total: Zone列表总数量 (int32),
+            zones: Zone数据列表 (List<ZonesResponse>)。参数格式如下：[{
+                zone_name: Zone名称 (string),
+                default_zone_enable: 默认域的使能状态 (boolean),
+                host_num: 主机数量 (int32),
+             }, ...],
+        }
+
+ipswitch.zone_show_hosts: |
+    查询 IP 交换机 Zone 域内的主机列表
+
+    查询指定 IP 交换机 Zone 域内的主机列表。
+
+    Args:
+        client: DME API 客户端
+        switch_id: 交换机 ID（必填，1~64 个字符，十六进制）
+        zone_name: Zone 名称（必填，1~128 个字符）
+        ip: 主机 IP 地址（可选，1~256 个字符）
+        learn_from: 成员来源（可选，1~256 个字符）
+        inconsistent: 是否指定查询只在一个反射器上配置的域信息（可选，布尔值）
+        page_no: 分页查询起始页，1~10000，默认 1
+        page_size: 每页查询条数，1~100，默认 20
+
+    Returns:
+        {
+            total: 主机的总数量 (int32),
+            hosts: 主机数据列表 (List<HostsResponse>)。参数格式如下：[{
+                ip: 主机IP地址 (string),
+                learn_from: 成员来源 (string),
+                inconsistent: 是否只在一个反射器上配置的域信息 (boolean),
+             }, ...],
+        }
+
+kube.node_pool_list: |
+    查询容器节点池列表
+
+    查询容器节点池列表。
+
+    Args:
+        client: DME API 客户端
+        name: 节点池名称（可选，最多 512 个字符，支持模糊查询）
+
+    Returns:
+        {
+            total: 容器节点数量 (int32),
+            node_pools_resp: 容器节点池列表 (List<NodePoolsBaseResponse>)。参数格式如下：[{
+                name: 节点池名称 (string),
+                native_id: 原ID (string),
+                orig_res_id: 节点池ID (string),
+             }, ...],
+        }
+
+kube.platform_list: |
+    查询容器平台列表
+
+    查询容器平台列表。
+
+    Args:
+        client: DME API 客户端
+        name: 容器平台名称（可选，最多 256 个字符，支持模糊查询）
+        hci_id: 超融合的唯一标识（可选，最多 256 个字符）
+        hci_name: 超融合名称（可选，最多 256 个字符，支持模糊查询）
+        is_hci: 是否是超融合接入（可选）。可选值：true, false
+        ip_address: 容器平台的 IP 地址（可选，最多 128 个字符，支持模糊查询）
+        version: 容器平台版本（可选，最多 256 个字符，支持模糊查询）
+        connection_status: 连接状态（可选，JSON 数组，最多 3 个）。可选值：abnormal (异常), normal (正常), unknown (未知)
+        sync_status: 同步状态（可选，JSON 数组，最多 5 个）。可选值：unsync (未同步), sync (同步中), normal (已同步), failed (同步失败)
+        sort_dir: 排序方式（可选，默认 desc）。可选值：asc (升序), desc (降序)
+        sort_key: 排序字段（可选，默认 sync_time）。可选值：name (名称), sync_time (同步时间), cluster_number (集群数量), node_number (节点数量)
+        page_no: 分页查询的起始位置，1~10000，默认 1
+        page_size: 分页查询每页的最大数量，1~1000，默认 20
+
+    Returns:
+        {
+            total: 容器平台总数量 (int32),
+            devices: 容器平台列表 (List<QueryContainerPlatform>)。参数格式如下：[{
+                id: 容器平台ID (string),
+                instance_id: 对接实例ID (string),
+                name: 容器平台名称 (string),
+                ip_address: 容器平台IP地址 (string),
+                port: 对接容器平台端口号 (int32),
+                user_name: 用户名 (string),
+                type: 容器平台类型 (string),
+                connection_status: DME和容器平台连接状态。可选值：abnormal (异常), normal (正常), unknown (未知),
+                sync_status: DME和容器平台同步状态。可选值：unsync (未同步), sync (同步中), normal (已同步), failed (同步失败),
+                sync_time: 同步的时间 (string, 毫秒级UTC时间戳),
+                version: 容器平台版本 (string),
+                hci_id: 超融合ID (string),
+                hci_name: 超融合名称 (string),
+                cluster_number: 集群数量 (int32),
+                node_number: 所有集群的节点数量 (int32),
+             }, ...],
+        }
+
+nas.namespace_modify_dpc_auth_switch: |
+    修改命名空间的 DPC 鉴权开关状态
+
+    修改指定全局命名空间的 DPC 鉴权开关状态。
+
+    Args:
+        client: DME API 客户端
+        namespace_id: 命名空间 ID（必填，1~32 个字符）
+        switch_status: 开关状态（必填）。可选值：on (开), off (关)
+
+    Returns:
+        {
+            task_id: 任务ID (string, 1~64个字符),
+        }
+
+nas.namespace_add_dpc_clients_auth: |
+    为指定命名空间添加 DPC 授权 IP
+
+    给指定的全局命名空间添加 DPC 授权 IP。
+
+    Args:
+        client: DME API 客户端
+        namespace_id: 命名空间 ID（必填，1~32 个字符）
+        auth_clients: 授权 IP 列表（必填，1~200 个，支持 IPv4/IPv6，JSON 数组或逗号分隔）
+
+    Returns:
+        {
+            task_id: 任务ID (string, 1~64个字符),
+        }
+
+nas.namespace_delete_dpc_clients_auth: |
+    删除指定命名空间的 DPC 授权 IP
+
+    删除指定全局命名空间的 DPC 授权 IP。该操作可能影响业务，请谨慎操作。
+
+    Args:
+        client: DME API 客户端
+        namespace_id: 命名空间 ID（必填，1~32 个字符）
+        auth_clients: 授权 IP 列表（必填，1~200 个，JSON 数组或逗号分隔）
+
+    Returns:
+        {
+            task_id: 任务ID (string, 1~64个字符),
+        }
+
+nas.dpc_share_show_ip_witelist: |
+    查询 DataTurbo 共享的 IP 白名单
+
+    查询指定 DataTurbo 共享的 IP 白名单列表。
+
+    Args:
+        client: DME API 客户端
+        dpc_share_id: DataTurbo 共享 ID（必填，1~64 个字符）
+        ip_address: DataTurbo 共享权限的 IP 名称（可选，1~256 个字符，支持模糊搜索）
+        permission: IP 地址授权配置（可选）。可选值：read_and_write (读写), read_only (只读)
+        page_no: 分页页码，1~10000000，默认 1
+        page_size: 每页数据条数，1~1000，默认 10
+
+    Returns:
+        {
+            total: DataTurbo共享IP白名单数量 (int32),
+            data: DataTurbo共享IP白名单列表 (List<IpWhitelist>)。参数格式如下：[{
+                auth_raw_id: IP授权配置在存储侧的ID (string),
+                ip_address: IP地址，支持IPv4/IPv6、CIDR地址段或星号(*) (string),
+                permission: IP地址授权配置。可选值：read_and_write (读写), read_only (只读),
+             }, ...],
+        }
+
+virt.vswitch_show_port_group: |
+    查询指定分布式交换机下的端口组信息
+
+    查询指定分布式交换机下的指定端口组信息。
+
+    Args:
+        client: DME API 客户端
+        dvswitch_id: 分布式交换机 ID（必填，1~128 个字符）
+        portgroup_id: 端口组 ID（必填，1~128 个字符）
+
+    Returns:
+        {
+            id: 端口组ID (string),
+            name: 端口组名称 (string),
+            port_type: 端口类型。可选值：0 (普通端口组), 1 (中继端口组), 默认0,
+            vlan_id: 端口所关联的VLAN ID，0表示未关联VLAN (int32, 0~4094),
+            vlan_range: 中继端口组的VLAN范围 (string, 正则^[0-9\-,]+$),
+            description: 描述 (string),
         }

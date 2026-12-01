@@ -8932,13 +8932,13 @@ storage.vlan_create: |
         }, includes the newly created VLAN ID
 
 storage.vlan_delete: |
-    Delete a VLAN
+    Batch delete VLANs
 
-    Note: Only supported by OceanStor A800, A600 series storage.
+    Note: Only supported by OceanStor A800, A600 series storage. This operation may interrupt services, use with caution.
 
     Args:
         client: DME API client
-        vlan_id: VLAN ID
+        vlan_ids: list of VLAN IDs to delete (Required, 1~100 items, 32-character hex ID, JSON array or comma-separated)
 
     Returns:
         {
@@ -8946,15 +8946,14 @@ storage.vlan_delete: |
         }
 
 storage.vlan_modify: |
-    Modify a VLAN
+    Batch modify VLANs
 
-    Note: Only supported by OceanStor A800, A600 series storage.
+    Modify the MTU of VLANs. Note: Only supported by OceanStor A800, A600 series storage.
 
     Args:
         client: DME API client
-        vlan_id: VLAN ID
-        name: VLAN name(Optional)
-        description: VLAN description(Optional)
+        vlan_ids: list of VLAN IDs to modify (Required, 1~100 items, 32-character hex ID, JSON array or comma-separated)
+        mtu: maximum transmission unit (Required, 1280~9000, in bytes, must not exceed the parent port MTU)
 
     Returns:
         {
@@ -11324,4 +11323,410 @@ workflow.instance_step_log: |
     Returns:
         {
             logs: step log list (List, at most 6000 entries),
+        }
+aiops.issue_create: |
+    Create a new issue
+
+    Describe the faulty device, faulty object name and the issue.
+
+    Args:
+        client: DME API client
+        name: issue name (Required, 1~256 characters, must not start/end with whitespace, must not contain |;&$!<>\\)
+        description: issue description (Required, 1~512 characters, describing the faulty device, faulty object name and the issue)
+        severity: issue severity level (Required). Options: critical, major, minor
+        occur_time_start: issue occurrence period start time (Required, UTC timestamp in milliseconds)
+        occur_time_end: issue occurrence period end time (Required, UTC timestamp in milliseconds)
+        enable_auto_diagnose: whether to enable automatic diagnosis (Optional, default false). Options: true, false
+
+    Returns:
+        {
+            issue_id: issue ID (string, 1~128 characters),
+        }
+
+aiops.issue_list: |
+    Query issue list
+
+    Query the issue list by filter conditions.
+
+    Args:
+        client: DME API client
+        name: issue name (Optional, fuzzy filter supported)
+        issue_source: issue source (Optional). Options: alarm (alarm auto diagnosis), user_defined (user defined)
+        severity: issue severity level (Optional). Options: critical, major, minor
+        occur_time_start: issue occurrence period start time (Optional, UTC timestamp in milliseconds)
+        occur_time_end: issue occurrence period end time (Optional, UTC timestamp in milliseconds)
+        create_time_range: issue create time statistics range (Optional, JSON object). Format as follows: {
+                time_type: statistics time range type (Required). Options: all, last_week, last_month, last_year, custom,
+                start_time: custom range start time (Optional, only effective when time_type is custom, UTC timestamp in milliseconds),
+                end_time: custom range end time (Optional, only effective when time_type is custom, UTC timestamp in milliseconds),
+             }
+        status: issue status (Optional). Options: pending_diagnosis, diagnosing, diagnosed, recovering, recovered, pending_close, closed
+        device_id: source device ID (Optional, exact match)
+        device_source: source device (Optional, fuzzy search supported)
+        object_type: faulty object type (Optional). Options: disk, port, storage_pool, disk_pool, enclosure, expboard, iom, controller, fan, power, bbu, lun, host, app, vm, filesystem, ip_client, dpc_client, storage_device, storage_node, storage_interface, sys_namespcace
+        object_id: faulty object ID (Optional, exact match)
+        object_name: faulty object name (Optional, fuzzy filter supported)
+        creator: creator (Optional, exact match supported)
+        conclusion: current process conclusion (Optional, fuzzy search supported)
+        page_no: page number, 1~1000, default 1
+        page_size: page size, 1~1000, default 20
+        sort_dir: sort direction (Optional). Options: asc, desc
+        sort_key: sort key (Optional). Options: create_time (issue create time)
+
+    Returns:
+        {
+            total: total count (integer, 0~100000),
+            issues: issue list (List<Issue>). Format as follows: [{
+                id: issue ID (string),
+                name: issue name (string),
+                description: issue description (string),
+                issue_source: issue source. Options: alarm, user_defined,
+                severity: issue severity level. Options: critical, major, minor,
+                occur_time_start: occurrence period start time (string, UTC timestamp in milliseconds),
+                occur_time_end: occurrence period end time (string, UTC timestamp in milliseconds),
+                create_time: create time (string, UTC timestamp in milliseconds),
+                creator: creator (string),
+                device_id: source device ID (string, returned only when issue_source is alarm),
+                device_source: source device (string, returned only when issue_source is alarm),
+                object_type: faulty object type (string, returned only when issue_source is alarm),
+                object_id: faulty object ID (string, returned only when issue_source is alarm),
+                object_name: faulty object name (string, returned only when issue_source is alarm),
+                stage: current process stage. Options: diagnosis, recovery, check,
+                status: current process status. Options: pending_diagnosis, diagnosing, diagnosed, recovering, recovered, pending_close, closed,
+                conclusion: current process conclusion (string),
+                process_time: latest process time (string, UTC timestamp in milliseconds),
+                auto_diagnose_enabled: whether automatic diagnosis is enabled (boolean, default false),
+             }, ...],
+        }
+
+aiops.issue_show: |
+    Query issue detail
+
+    Query issue detailed information.
+
+    Args:
+        client: DME API client
+        issue_id: issue ID (Required, 1~128 characters)
+
+    Returns:
+        {
+            id: issue ID (string),
+            name: issue name (string),
+            description: issue description (string),
+            issue_source: issue source. Options: alarm (alarm auto diagnosis), user_defined (user defined),
+            severity: issue severity level. Options: critical, major, minor,
+            occur_time_start: occurrence period start time (string, UTC timestamp in milliseconds),
+            occur_time_end: occurrence period end time (string, UTC timestamp in milliseconds),
+            create_time: create time (string, UTC timestamp in milliseconds),
+            creator: creator (string),
+            device_id: source device ID (string, returned only when issue_source is alarm),
+            device_source: source device (string, returned only when issue_source is alarm),
+            object_type: faulty object type (string, returned only when issue_source is alarm),
+            object_id: faulty object ID (string, returned only when issue_source is alarm),
+            object_name: faulty object name (string, returned only when issue_source is alarm),
+            stage: current process stage. Options: diagnosis, recovery, check,
+            status: current process status. Options: pending_diagnosis, diagnosing, diagnosed, recovering, recovered, pending_close, closed,
+            conclusion: current process conclusion (string),
+            process_time: latest process time (string, UTC timestamp in milliseconds),
+            auto_diagnose_enabled: whether automatic diagnosis is enabled (boolean, default false),
+        }
+
+aiops.issue_update: |
+    Update an issue
+
+    Update the issue process status and conclusion; closed issues cannot be updated.
+
+    Args:
+        client: DME API client
+        issue_id: issue ID (Required, 1~128 characters)
+        process_status: issue status (Required). Options: pending_diagnosis, diagnosing, diagnosed, recovering, recovered, pending_close
+        process_conclusion: process conclusion (Required, 1~512 characters, must not start/end with whitespace, must not contain |;&$!<>\\)
+
+    Returns:
+        {
+            message: operation result (string, 1~512 characters),
+        }
+
+aiops.issue_close: |
+    Close an issue
+
+    Close the specified issue.
+
+    Args:
+        client: DME API client
+        issue_id: issue ID (Required, 1~128 characters)
+
+    Returns:
+        {
+            message: operation result (string, 1~512 characters),
+        }
+
+aiops.issue_delete: |
+    Delete an issue
+
+    Delete the specified issue.
+
+    Args:
+        client: DME API client
+        issue_id: issue ID (Required, 1~128 characters)
+
+    Returns:
+        {
+            message: operation result (string, 1~512 characters),
+        }
+
+aiops.issue_show_process_records: |
+    Query issue process history records
+
+    Query the process history record list of an issue.
+
+    Args:
+        client: DME API client
+        issue_id: issue ID (Required, 1~128 characters)
+
+    Returns:
+        {
+            total: total count (integer, 0~10000),
+            records: process history record list (List<Record>). Format as follows: [{
+                process_stage: process stage. Options: diagnosis, recovery, check,
+                process_status: process status. Options: pending_diagnosis, diagnosing, diagnosed, recovering, recovered, pending_close, closed,
+                process_conclusion: process conclusion (string),
+                process_time: process time (string, UTC timestamp in milliseconds),
+                process_actor: processor (string),
+                process_task_id: issue process task ID (string),
+             }, ...],
+        }
+
+fcswitch.fru_list: |
+    Query switch FRUs
+
+    Query FC switch FRU (field replaceable unit) information.
+
+    Args:
+        client: DME API client
+        switch_id: switch ID (Optional, 1~64 characters)
+        type: FRU type (Optional). Options: cp (control processor), chassis, fan, power_supply, other_cp (other control processor), wwn (WWN card), switch_blade, core_blade, application_blade, other, unknown
+        status: FRU status (Optional). Options: open, close, faulty, other, unknown
+        slot: FRU slot number (Optional, 0~1024)
+        supplier_id: supplier ID (Optional, 1~256 characters)
+        supplier_part_num: supplier part number (Optional, 1~256 characters)
+        supplier_serial_num: supplier serial number (Optional, 1~128 characters)
+        supplier_rev_code: supplier revision code (Optional, 1~256 characters)
+        page_no: query start page, 1~65535, default 1
+        page_size: page size, 1~1000, default 20
+
+    Returns:
+        {
+            total: FRU total count (int32),
+            fru_list: FRU list (List<SwitchFruInfo>). Format as follows: [{
+                id: FRU ID (string),
+                switch_id: switch ID (string),
+                type: FRU type. Options: cp, chassis, fan, power_supply, other_cp, wwn, switch_blade, core_blade, application_blade, other, unknown,
+                status: FRU status. Options: open, close, faulty, other, unknown,
+                slot: FRU slot number (int32, 0~1024),
+                supplier_id: supplier ID (string),
+                supplier_part_num: supplier part number (string),
+                supplier_serial_num: supplier serial number (string),
+                supplier_rev_code: supplier revision code (string),
+                power_consumption: power consumption of the power supply (string),
+             }, ...],
+        }
+
+ipswitch.zone_list: |
+    Query IP switch zone list
+
+    Query the zone list of a specified IP switch.
+
+    Args:
+        client: DME API client
+        switch_id: switch ID (Required, 1~64 characters, hexadecimal)
+        zone_name: zone name (Optional, 1~256 characters)
+        default_zone_enable: default zone enable status (Optional, boolean)
+        page_no: query start page, 1~100000, default 1
+        page_size: page size, 1~100, default 20
+        sort_key: sort key (Optional). Options: host_num (host count)
+        sort_dir: sort direction (Optional). Options: asc, desc
+
+    Returns:
+        {
+            total: zone total count (int32),
+            zones: zone list (List<ZonesResponse>). Format as follows: [{
+                zone_name: zone name (string),
+                default_zone_enable: default zone enable status (boolean),
+                host_num: host count (int32),
+             }, ...],
+        }
+
+ipswitch.zone_show_hosts: |
+    Query hosts within an IP switch zone
+
+    Query the host list within a zone of a specified IP switch.
+
+    Args:
+        client: DME API client
+        switch_id: switch ID (Required, 1~64 characters, hexadecimal)
+        zone_name: zone name (Required, 1~128 characters)
+        ip: host IP address (Optional, 1~256 characters)
+        learn_from: member source (Optional, 1~256 characters)
+        inconsistent: whether to query zone info configured on only one reflector (Optional, boolean)
+        page_no: query start page, 1~10000, default 1
+        page_size: page size, 1~100, default 20
+
+    Returns:
+        {
+            total: host total count (int32),
+            hosts: host list (List<HostsResponse>). Format as follows: [{
+                ip: host IP address (string),
+                learn_from: member source (string),
+                inconsistent: whether configured on only one reflector (boolean),
+             }, ...],
+        }
+
+kube.node_pool_list: |
+    Query container node pool list
+
+    Query the container node pool list.
+
+    Args:
+        client: DME API client
+        name: node pool name (Optional, up to 512 characters, fuzzy query supported)
+
+    Returns:
+        {
+            total: container node count (int32),
+            node_pools_resp: container node pool list (List<NodePoolsBaseResponse>). Format as follows: [{
+                name: node pool name (string),
+                native_id: native ID (string),
+                orig_res_id: node pool ID (string),
+             }, ...],
+        }
+
+kube.platform_list: |
+    Query container platform list
+
+    Query the container platform list.
+
+    Args:
+        client: DME API client
+        name: container platform name (Optional, up to 256 characters, fuzzy query supported)
+        hci_id: HCI unique ID (Optional, up to 256 characters)
+        hci_name: HCI name (Optional, up to 256 characters, fuzzy query supported)
+        is_hci: whether accessed via HCI (Optional). Options: true, false
+        ip_address: container platform IP address (Optional, up to 128 characters, fuzzy query supported)
+        version: container platform version (Optional, up to 256 characters, fuzzy query supported)
+        connection_status: connection status (Optional, JSON array, up to 3 items). Options: abnormal, normal, unknown
+        sync_status: sync status (Optional, JSON array, up to 5 items). Options: unsync, sync, normal, failed
+        sort_dir: sort direction (Optional, default desc). Options: asc, desc
+        sort_key: sort key (Optional, default sync_time). Options: name, sync_time, cluster_number, node_number
+        page_no: query start position, 1~10000, default 1
+        page_size: max count per page, 1~1000, default 20
+
+    Returns:
+        {
+            total: container platform total count (int32),
+            devices: container platform list (List<QueryContainerPlatform>). Format as follows: [{
+                id: container platform ID (string),
+                instance_id: docking instance ID (string),
+                name: container platform name (string),
+                ip_address: container platform IP address (string),
+                port: docking port (int32),
+                user_name: user name (string),
+                type: container platform type (string),
+                connection_status: connection status. Options: abnormal, normal, unknown,
+                sync_status: sync status. Options: unsync, sync, normal, failed,
+                sync_time: sync time (string, UTC timestamp in milliseconds),
+                version: container platform version (string),
+                hci_id: HCI ID (string),
+                hci_name: HCI name (string),
+                cluster_number: cluster count (int32),
+                node_number: node count of all clusters (int32),
+             }, ...],
+        }
+
+nas.namespace_modify_dpc_auth_switch: |
+    Modify the DPC auth switch status of a namespace
+
+    Modify the DPC auth switch status of a specified global namespace.
+
+    Args:
+        client: DME API client
+        namespace_id: namespace ID (Required, 1~32 characters)
+        switch_status: switch status (Required). Options: on, off
+
+    Returns:
+        {
+            task_id: task ID (string, 1~64 characters),
+        }
+
+nas.namespace_add_dpc_clients_auth: |
+    Add DPC auth IPs for a specified namespace
+
+    Add DPC auth IPs for the specified global namespace.
+
+    Args:
+        client: DME API client
+        namespace_id: namespace ID (Required, 1~32 characters)
+        auth_clients: auth IP list (Required, 1~200 items, IPv4/IPv6 supported, JSON array or comma-separated)
+
+    Returns:
+        {
+            task_id: task ID (string, 1~64 characters),
+        }
+
+nas.namespace_delete_dpc_clients_auth: |
+    Delete DPC auth IPs of a specified namespace
+
+    Delete DPC auth IPs of the specified global namespace. This operation may affect services, use with caution.
+
+    Args:
+        client: DME API client
+        namespace_id: namespace ID (Required, 1~32 characters)
+        auth_clients: auth IP list (Required, 1~200 items, JSON array or comma-separated)
+
+    Returns:
+        {
+            task_id: task ID (string, 1~64 characters),
+        }
+
+nas.dpc_share_show_ip_witelist: |
+    Query the IP whitelist of a DataTurbo share
+
+    Query the IP whitelist list of a specified DataTurbo share.
+
+    Args:
+        client: DME API client
+        dpc_share_id: DataTurbo share ID (Required, 1~64 characters)
+        ip_address: IP name of the DataTurbo share permission (Optional, 1~256 characters, fuzzy search supported)
+        permission: IP authorization config (Optional). Options: read_and_write, read_only
+        page_no: page number, 1~10000000, default 1
+        page_size: page size, 1~1000, default 10
+
+    Returns:
+        {
+            total: DataTurbo share IP whitelist count (int32),
+            data: DataTurbo share IP whitelist list (List<IpWhitelist>). Format as follows: [{
+                auth_raw_id: IP authorization ID on the storage side (string),
+                ip_address: IP address, supports IPv4/IPv6, IPv4/IPv6 CIDR or asterisk(*) (string),
+                permission: IP authorization config. Options: read_and_write, read_only,
+             }, ...],
+        }
+
+virt.vswitch_show_port_group: |
+    Query port group info of specified virtual switch
+
+    Query the specified port group info under a specified distributed virtual switch.
+
+    Args:
+        client: DME API client
+        dvswitch_id: distributed virtual switch ID (Required, 1~128 characters)
+        portgroup_id: port group ID (Required, 1~128 characters)
+
+    Returns:
+        {
+            id: port group ID (string),
+            name: port group name (string),
+            port_type: port type. Options: 0 (normal port group), 1 (trunk port group), default 0,
+            vlan_id: associated VLAN ID, 0 means no VLAN associated (int32, 0~4094),
+            vlan_range: VLAN range of the trunk port group (string, regex ^[0-9\-,]+$),
+            description: description (string),
         }
