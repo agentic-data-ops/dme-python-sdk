@@ -23,7 +23,7 @@
 │   │       ├── actions_en_US.yaml  # (same structure, English descriptions)
 │   │       ├── funcs_zh_CN.yaml    # Full function docstrings
 │   │       └── funcs_en_US.yaml    # (same structure, English docstrings)
-│   └── actions/            # Action modules (one file per topic, 506 actions)
+│   └── actions/            # Action modules (one file per topic, 505 actions)
 │       ├── aiops.py         # AIOps intelligent operations
 │       ├── backup.py         # Backup management
 │       ├── fcswitch.py       # FC switch management
@@ -125,12 +125,12 @@ pydme storage list --limit 20
 pydme storage disk list --storage_id <id>
 ```
 
-Available topics (506 actions; E2E-tested 420/427, 49 new actions statically verified, memstore 12 mock actions verified via isolated-HOME run):
+Available topics (505 actions; E2E-tested 420/427, 49 new actions statically verified, memstore 12 mock actions verified via isolated-HOME run):
 
 | Topic | Description | Actions |
 |-------|-------------|:-------:|
 | `protect` | Data protection (protection groups/active-active/replication/snapshots/clones) | 77 |
-| `san` | SAN block storage (LUNs/mapping views/hosts/port groups) | 66 |
+| `san` | SAN block storage (LUNs/mapping views/hosts/port groups) | 65 |
 | `storage` | Storage device management (tenants/disks/pools/ports/controllers) | 62 |
 | `nas` | NAS file storage (NFS/CIFS/filesystems/quotas/DTrees) | 65 |
 | `system` | System management (users/tags/tasks/regions/certificates) | 40 |

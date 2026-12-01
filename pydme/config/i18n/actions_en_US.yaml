@@ -1405,10 +1405,6 @@ topics:
               description: 'Batch query port groups'
               func: port_group_list
               params: [storage_id, page_no, page_size]
-            - name: create
-              description: 'Create port group'
-              func: port_group_create
-              params: [storage_id, name, description, port_ids]
             - name: show_ports
               description: 'Batch query ports of a specified port group'
               func: port_group_show_ports

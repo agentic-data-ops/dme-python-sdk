@@ -982,24 +982,6 @@ def port_group_list(client: DMEAPIClient, storage_id: str = None,
     return response
 
 
-def port_group_create(client: DMEAPIClient, storage_id: str, name: str,
-                      description: str = None, port_ids: list = None) -> dict:
-    url = "/rest/storagemgmt/v1/port-groups"
-
-    body_params = {
-        'storage_id': storage_id,
-        'name': name
-    }
-
-    if description is not None:
-        body_params['description'] = description
-    if port_ids is not None:
-        body_params['port_ids'] = port_ids
-
-    response = client.post(url, body=body_params)
-    return response
-
-
 def port_group_show_ports(client: DMEAPIClient, port_group_id: str,
                           type: str = None, page_no: int = 1,
                           page_size: int = 20) -> dict:

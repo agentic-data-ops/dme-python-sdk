@@ -1405,10 +1405,6 @@ topics:
               description: '批量查询端口组'
               func: port_group_list
               params: [storage_id, page_no, page_size]
-            - name: create
-              description: '创建端口组'
-              func: port_group_create
-              params: [storage_id, name, description, port_ids]
             - name: show_ports
               description: '批量查询指定端口组的端口'
               func: port_group_show_ports
