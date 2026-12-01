@@ -12118,14 +12118,14 @@ nas.namespace_delete_dpc_clients_auth: |
             task_id: 任务ID (string, 1~64个字符),
         }
 
-nas.dpc_share_show_ip_witelist: |
+nas.dataturbo_share_show_ip_witelist: |
     查询 DataTurbo 共享的 IP 白名单
 
     查询指定 DataTurbo 共享的 IP 白名单列表。
 
     Args:
         client: DME API 客户端
-        dpc_share_id: DataTurbo 共享 ID（必填，1~64 个字符）
+        dataturbo_share_id: DataTurbo 共享 ID（必填，1~64 个字符）
         ip_address: DataTurbo 共享权限的 IP 名称（可选，1~256 个字符，支持模糊搜索）
         permission: IP 地址授权配置（可选）。可选值：read_and_write (读写), read_only (只读)
         page_no: 分页页码，1~10000000，默认 1

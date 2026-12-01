@@ -752,6 +752,10 @@ topics:
               description: 'Query DataTurbo share administrator permission list'
               func: dataturbo_share_show_permissions
               params: [dataturbo_share_id, page_no, page_size, user_id, user_name, permission]
+            - name: show_ip_witelist
+              description: 'Query the IP whitelist of a DataTurbo share'
+              func: dataturbo_share_show_ip_witelist
+              params: [dataturbo_share_id, ip_address, permission, page_no, page_size]
         - name: quota
           description: 'File system quota query, create, modify and delete'
           actions:
@@ -882,13 +886,6 @@ topics:
               description: 'Batch delete KV Cache store'
               func: kvcache_batch_delete
               params: [ids]
-        - name: dpc_share
-          description: 'DataTurbo share IP whitelist query'
-          actions:
-            - name: show_ip_witelist
-              description: 'Query the IP whitelist of a DataTurbo share'
-              func: dpc_share_show_ip_witelist
-              params: [dpc_share_id, ip_address, permission, page_no, page_size]
     - name: protect
       description: 'Protection related operations'
       actions:
