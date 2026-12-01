@@ -23,7 +23,7 @@
 │   │       ├── actions_en_US.yaml  # 结构同上，英文描述
 │   │       ├── funcs_zh_CN.yaml    # 完整函数 docstring
 │   │       └── funcs_en_US.yaml    # 结构同上，英文 docstring
-│   └── actions/            # 动作模块（每个主题一个文件，494 个动作）
+│   └── actions/            # 动作模块（每个主题一个文件，493 个动作）
 │       ├── aiops.py         # AIOps 智能运维
 │       ├── backup.py         # 数据备份管理
 │       ├── fcswitch.py       # FC 光纤交换机
@@ -124,12 +124,12 @@ pydme storage list --limit 20
 pydme storage disk list --storage_id <id>
 ```
 
-可用主题（494 个动作；E2E 已测 420/427，新增 49 个动作静态验证通过）：
+可用主题（493 个动作；E2E 已测 420/427，新增 49 个动作静态验证通过）：
 
 | 主题 | 描述 | 动作数 |
 |------|------|:------:|
 | `protect` | 数据保护（保护组/双活/复制/快照/克隆） | 77 |
-| `san` | SAN 块存储（LUN/映射视图/主机/端口组） | 66 |
+| `san` | SAN 块存储（LUN/映射视图/主机/端口组） | 65 |
 | `storage` | 存储设备管理（租户/磁盘/池/端口/控制器） | 62 |
 | `nas` | NAS 文件存储（NFS/CIFS/文件系统/配额/DTree） | 65 |
 | `system` | 系统管理（用户/标签/任务/Region/证书） | 40 |

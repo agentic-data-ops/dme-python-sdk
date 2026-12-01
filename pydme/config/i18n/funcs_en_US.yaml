@@ -6640,23 +6640,6 @@ san.port_group_list: |
             task_id: task ID (string, 1~64 characters),
         }, includes port group list
 
-san.port_group_create: |
-    Create port group
-
-    Note: Only supports OceanStor 1800 series storage
-
-    Args:
-        client: DME API client
-        storage_id: storage device ID (Required, 1~64 characters)
-        name: port group name (Required, 1~255 characters, supports letters, digits, ._- and Chinese characters)
-        description: Port group description (Optional, 0~63 characters)
-        port_ids: Port ID list to associate with the port group (Optional, max array members: 10; only ROCE ports and Logic ports supported, only one type can be associated)
-
-    Returns:
-        {
-            task_id: task ID (string, 1~64 characters),
-        }
-
 san.port_group_show_ports: |
     Batch query ports of a specified port group
 
