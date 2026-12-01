@@ -367,6 +367,349 @@
 | 200 | 获取DME证书成功，返回证书文件Base64编码字符串。 |
 
 
+# 工作台
+
+## 问题管理
+
+### 创建新问题
+
+**名称**
+创建新问题
+
+**描述**
+创建新问题，对故障设备、故障对象名称以及问题进行描述。
+
+**基本信息**
+- **方法**: POST
+- **URI**: /rest/issuemgmt/v1/issues
+- **危险级别**: Minor
+
+**路径参数**
+无
+
+**查询参数**
+无
+
+**请求 Body 参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| name | 是 | string | 1~256个字符，且满足正则表达^(?!\s)[^|;&$!<>\\]*(?<!\s)$ | 问题名称。 |
+| description | 是 | string | 1~512个字符，且满足正则表达^(?!\s)[^|;&$!<>\\]*(?<!\s)$ | 问题描述（对故障设备、故障对象名称以及问题进行描述）。 |
+| severity | 是 | string | critical major minor | 问题严重级别。取值范围：critical（紧急），major（重要），minor（次要）。 |
+| occur_time_start | 是 | int64 | 无 | 问题发生时段开始时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| occur_time_end | 是 | int64 | 无 | 问题发生时段结束时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| enable_auto_diagnose | 否 | boolean | true,false 默认值：false | 是否启用故障智能体自动诊断。取值范围：false（不启用故障智能体自动诊断），true（启用故障智能体自动诊断）。 |
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| issue_id | 否 | string | 1~128个字符 | 问题ID。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 创建问题成功。 |
+
+
+### 查询问题详情
+
+**名称**
+查询问题详情
+
+**描述**
+查询问题详细信息。
+
+**基本信息**
+- **方法**: GET
+- **URI**: /rest/issuemgmt/v1/issues/{id}
+- **危险级别**: Minor
+
+**路径参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| id | 是 | string | 1~128个字符 | 问题ID。 |
+
+**查询参数**
+无
+
+**请求 Body 参数**
+无
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| id | 否 | string | 1~36个字符 | 问题ID。 |
+| name | 否 | string | 1~256个字符 | 问题名称。 |
+| description | 否 | string | 1~512个字符 | 问题描述。 |
+| issue_source | 否 | string | alarm user_defined | 问题来源。取值范围：alarm（告警自动诊断），user_defined（用户自定义）。 |
+| severity | 否 | string | critical major minor | 问题严重级别。取值范围：critical（紧急），major（重要），minor（次要）。 |
+| occur_time_start | 否 | string | 1~128个字符 | 发生时段开始时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| occur_time_end | 否 | string | 1~128个字符 | 发生时段结束时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| create_time | 否 | string | 1~128个字符 | 创建时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| creator | 否 | string | 6~32个字符 | 创建者。 |
+| device_id | 否 | string | 1~36个字符 | 来源设备ID（仅issue_source为alarm类型时返回）。 |
+| device_source | 否 | string | 1~256个字符 | 来源设备（仅issue_source为alarm类型时返回）。 |
+| object_type | 否 | string | disk port storage_pool disk_pool enclosure expboard iom controller fan power bbu lun host app vm filesystem ip_client dpc_client storage_device storage_node storage_interface sys_namespcace | 故障对象类型（仅issue_source为alarm类型时返回）。 |
+| object_id | 否 | string | 1~256个字符 | 故障对象ID（仅issue_source为alarm类型时返回）。 |
+| object_name | 否 | string | 1~512个字符 | 故障对象名称（仅issue_source为alarm类型时返回）。 |
+| stage | 否 | string | diagnosis recovery check | 问题当前处理阶段。取值范围：diagnosis（诊断），recovery（恢复），check（检查）。 |
+| status | 否 | string | pending_diagnosis diagnosing diagnosed recovering recovered pending_close closed | 问题当前处理状态。取值范围：pending_diagnosis（待诊断），diagnosing（诊断中），diagnosed（已诊断），recovering（恢复中），recovered（已恢复），pending_close（待关闭），closed（已关闭）。 |
+| conclusion | 否 | string | 1~512个字符 | 问题当前处理结论。 |
+| process_time | 否 | int64 | 无 | 问题最新处理时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| auto_diagnose_enabled | 否 | boolean | true,false 默认值：false | 是否已启用自动诊断。取值范围：false（不启用故障智能体自动诊断），true（启用故障智能体自动诊断）。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 查询问题详情成功。 |
+
+
+### 更新问题
+
+**名称**
+更新问题
+
+**描述**
+更新问题处理状态和结论，已关闭问题不允许更新。
+
+**基本信息**
+- **方法**: PUT
+- **URI**: /rest/issuemgmt/v1/issues/{id}
+- **危险级别**: Minor
+
+**路径参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| id | 是 | string | 1~128个字符 | 问题ID。 |
+
+**查询参数**
+无
+
+**请求 Body 参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| process_status | 是 | string | pending_diagnosis diagnosing diagnosed recovering recovered pending_close | 问题状态。取值范围：pending_diagnosis（待诊断），diagnosing（诊断中），diagnosed（已诊断），recovering（恢复中），recovered（已恢复），pending_close（待关闭）。 |
+| process_conclusion | 是 | string | 1~512个字符，且满足正则表达^(?!\s)[^|;&$!<>\\]*(?<!\s)$ | 处理结论。 |
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| message | 否 | string | 1~512个字符 | 操作结果。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 更新问题成功。 |
+
+
+### 删除问题
+
+**名称**
+删除问题
+
+**描述**
+删除问题。
+
+**基本信息**
+- **方法**: DELETE
+- **URI**: /rest/issuemgmt/v1/issues/{id}
+- **危险级别**: Minor
+
+**路径参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| id | 是 | string | 1~128个字符 | 问题ID。 |
+
+**查询参数**
+无
+
+**请求 Body 参数**
+无
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| message | 否 | string | 1~512个字符 | 操作结果。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 删除问题成功。 |
+
+
+### 关闭问题
+
+**名称**
+关闭问题
+
+**描述**
+关闭问题。
+
+**基本信息**
+- **方法**: PUT
+- **URI**: /rest/issuemgmt/v1/issues/{id}/close
+- **危险级别**: Minor
+
+**路径参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| id | 是 | string | 1~128个字符 | 问题ID。 |
+
+**查询参数**
+无
+
+**请求 Body 参数**
+无
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| message | 否 | string | 1~512个字符 | 操作结果。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 关闭问题成功。 |
+
+
+### 查询问题列表
+
+**名称**
+查询问题列表
+
+**描述**
+根据过滤条件查询问题列表。
+
+**基本信息**
+- **方法**: POST
+- **URI**: /rest/issuemgmt/v1/issues/query
+- **危险级别**: Minor
+
+**路径参数**
+无
+
+**查询参数**
+无
+
+**请求 Body 参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| name | 否 | string | 1~256个字符 | 问题名称（支持模糊过滤）。 |
+| issue_source | 否 | string | alarm user_defined | 问题来源。取值范围：alarm（告警自动诊断），user_defined（用户自定义）。 |
+| severity | 否 | string | critical major minor | 问题严重级别。取值范围：critical（紧急），major（重要），minor（次要）。 |
+| occur_time_start | 否 | int64 | 无 | 问题发生时段开始时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| occur_time_end | 否 | int64 | 无 | 问题发生时段结束时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| create_time_range | 否 | QueryStatisticsRequest对象 | 无 | 统计范围（查询问题的创建时间范围）。 |
+| status | 否 | string | pending_diagnosis diagnosing diagnosed recovering recovered pending_close closed | 处理状态。取值范围：pending_diagnosis（待诊断），diagnosing（诊断中），diagnosed（已诊断），recovering（恢复中），recovered（已恢复），pending_close（待关闭），closed（已关闭）。 |
+| device_id | 否 | string | 1~256个字符 | 来源设备ID（精确匹配）。 |
+| device_source | 否 | string | 1~256个字符 | 来源设备（支持模糊搜索）。 |
+| object_type | 否 | string | disk port storage_pool disk_pool enclosure expboard iom controller fan power bbu lun host app vm filesystem ip_client dpc_client storage_device storage_node storage_interface sys_namespcace | 故障对象类型。取值范围：disk（硬盘），port（端口），storage_pool（存储池），disk_pool（硬盘域），enclosure（机框），expboard（级联板），iom（接口模块），controller（控制器），fan（风扇），power（电源），bbu（BBU），lun（LUN），host（主机），app（应用），vm（虚拟机），filesystem（文件系统），ip_client（IP客户端），dpc_client（DPC客户端），storage_device（存储设备），storage_node（节点），storage_interface（网口），sys_namespcace（命名空间）。 |
+| object_id | 否 | string | 1~256个字符 | 故障对象ID（精确匹配）。 |
+| object_name | 否 | string | 1~512个字符 | 故障对象名称（支持模糊过滤）。 |
+| creator | 否 | string | 6~32个字符 | 创建者（支持精确匹配）。 |
+| conclusion | 否 | string | 1~512个字符 | 问题当前处理结论（支持模糊搜索）。 |
+| page_no | 否 | int32 | 1~1000 默认值：1 | 分页查询的起始页码。 |
+| page_size | 否 | int32 | 1~1000 默认值：20 | 分页查询的个数。 |
+| sort_dir | 否 | string | asc desc | 排序方式。取值范围：asc（升序），desc（降序）。 |
+| sort_key | 否 | string | 正则表达式为^$\|create_time | 排序字段。取值范围：create_time（问题创建时间）。 |
+
+**参数引用对象**
+
+**QueryStatisticsRequest对象包含如下属性：**
+
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| time_type | 是 | string | all last_week last_month last_year custom | 统计问题时间段类型。取值范围：all（统计全部），last_week（最近一周），last_month（最近一月），last_year（最近一年），custom（自定义）。 |
+| start_time | 否 | string | 1~128个字符 | 自定义时间段起始时间（仅time_type为custom类型有效，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳）。 |
+| end_time | 否 | string | 1~128个字符 | 自定义时间段结束时间（仅time_type为custom类型有效，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳）。 |
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| total | 否 | integer | 0~100000 | 总数量。 |
+| issues | 否 | List&lt;Issue&gt; | 无 | 问题列表。 |
+
+**响应引用对象**
+
+**Issue对象包含如下属性：**
+
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| id | 否 | string | 1~36个字符 | 问题ID。 |
+| name | 否 | string | 1~256个字符 | 问题名称。 |
+| description | 否 | string | 1~512个字符 | 问题描述。 |
+| issue_source | 否 | string | alarm user_defined | 问题来源。取值范围：alarm（告警自动诊断），user_defined（用户自定义）。 |
+| severity | 否 | string | critical major minor | 问题严重级别。取值范围：critical（紧急），major（重要），minor（次要）。 |
+| occur_time_start | 否 | string | 1~128个字符 | 发生时段开始时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| occur_time_end | 否 | string | 1~128个字符 | 发生时段结束时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| create_time | 否 | string | 1~128个字符 | 创建时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| creator | 否 | string | 6~32个字符 | 创建者。 |
+| device_id | 否 | string | 1~36个字符 | 来源设备ID（仅issue_source为alarm类型时返回）。 |
+| device_source | 否 | string | 1~256个字符 | 来源设备（仅issue_source为alarm类型时返回）。 |
+| object_type | 否 | string | disk port storage_pool disk_pool enclosure expboard iom controller fan power bbu lun host app vm filesystem ip_client dpc_client storage_device storage_node storage_interface sys_namespcace | 故障对象类型（仅issue_source为alarm类型时返回）。 |
+| object_id | 否 | string | 1~256个字符 | 故障对象ID（仅issue_source为alarm类型时返回）。 |
+| object_name | 否 | string | 1~512个字符 | 故障对象名称（仅issue_source为alarm类型时返回）。 |
+| stage | 否 | string | diagnosis recovery check | 问题当前处理阶段。取值范围：diagnosis（诊断），recovery（恢复），check（检查）。 |
+| status | 否 | string | pending_diagnosis diagnosing diagnosed recovering recovered pending_close closed | 问题当前处理状态。取值范围：pending_diagnosis（待诊断），diagnosing（诊断中），diagnosed（已诊断），recovering（恢复中），recovered（已恢复），pending_close（待关闭），closed（已关闭）。 |
+| conclusion | 否 | string | 1~512个字符 | 问题当前处理结论。 |
+| process_time | 否 | int64 | 无 | 问题最新处理时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| auto_diagnose_enabled | 否 | boolean | true,false 默认值：false | 是否已启用自动诊断。取值范围：false（不启用故障智能体自动诊断），true（启用故障智能体自动诊断）。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 查询问题列表成功。 |
+
+
+### 查询问题处理历史记录
+
+**名称**
+查询问题处理历史记录
+
+**描述**
+查询问题处理历史记录列表。
+
+**基本信息**
+- **方法**: GET
+- **URI**: /rest/issuemgmt/v1/issues/{id}/records
+- **危险级别**: Minor
+
+**路径参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| id | 是 | string | 1~128个字符 | 问题ID。 |
+
+**查询参数**
+无
+
+**请求 Body 参数**
+无
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| total | 否 | integer | 0~10000 | 总数量。 |
+| records | 否 | List&lt;Record&gt; | 无 | 问题处理历史记录。 |
+
+**响应引用对象**
+
+**Record对象包含如下属性：**
+
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| process_stage | 否 | string | diagnosis recovery check | 处理阶段。取值范围：diagnosis（诊断），recovery（恢复），check（检查）。 |
+| process_status | 否 | string | pending_diagnosis diagnosing diagnosed recovering recovered pending_close closed | 处理状态。取值范围：pending_diagnosis（待诊断），diagnosing（诊断中），diagnosed（已诊断），recovering（恢复中），recovered（已恢复），pending_close（待关闭），closed（已关闭）。 |
+| process_conclusion | 否 | string | 1~512个字符 | 处理结论。 |
+| process_time | 否 | int64 | 无 | 处理时间，单位：毫秒。取值说明：从格林威治时间1970-01-01开始的UTC时间戳。 |
+| process_actor | 否 | string | 1~128个字符 | 处理者。 |
+| process_task_id | 否 | string | 1~128个字符 | 问题处理任务ID。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 查询问题处理历史记录成功。 |
+
+
 # 基础设施
 
 ## 可用分区
@@ -5786,6 +6129,112 @@ DPC取消注册。 >![](public_sys-resources/icon-notice.gif) **须知：** >该
 | 200 | 端口列表信息查询请求成功。 |
 
 
+#### 查询IP交换机Zone列表
+
+**名称**
+查询IP交换机Zone列表
+
+**描述**
+查询IP交换机Zone列表。
+
+**基本信息**
+- **方法**: POST
+- **URI**: /rest/switchmgmt/v1/switchs/{switch_id}/zones/query
+- **危险级别**: Minor
+
+**路径参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| switch_id | 是 | string | 1~64个字符，且满足正则表达^[A-Fa-f0-9]+$ | 交换机ID。 |
+
+**查询参数**
+无
+
+**请求 Body 参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| zone_name | 否 | string | 1~256个字符 | Zone名称。 |
+| default_zone_enable | 否 | boolean | true,false | 默认域的使能状态。 |
+| page_no | 否 | int32 | 1~100000 默认值：1 | 分页查询起始页。 |
+| page_size | 否 | int32 | 1~100 默认值：20 | 每页查询条数。 |
+| sort_key | 否 | string | host_num | 支持的排序字段。取值范围：host_num（主机数量）。 |
+| sort_dir | 否 | string | asc desc | 排序方向。取值范围：asc（升序），desc（降序）。 |
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| total | 是 | int32 | 0~2147483647 | Zone列表总数量。 |
+| zones | 是 | List&lt;ZonesResponse&gt; | 无 | Zone数据列表。 |
+
+**响应引用对象**
+
+**ZonesResponse对象包含如下属性：**
+
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| zone_name | 是 | string | 1~128个字符 | Zone名称。 |
+| default_zone_enable | 否 | boolean | true,false | 默认域的使能状态。 |
+| host_num | 是 | int32 | 0~2147483647 | 主机数量。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 查询IP交换机Zone列表请求成功。 |
+
+
+#### 查询IP交换机Zone域内的主机列表
+
+**名称**
+查询IP交换机Zone域内的主机列表
+
+**描述**
+查询IP交换机Zone域内的主机列表。
+
+**基本信息**
+- **方法**: POST
+- **URI**: /rest/switchmgmt/v1/switchs/{switch_id}/hosts/query
+- **危险级别**: Minor
+
+**路径参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| switch_id | 是 | string | 1~64个字符，且满足正则表达^[A-Fa-f0-9]+$ | 交换机ID。 |
+
+**查询参数**
+无
+
+**请求 Body 参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| zone_name | 是 | string | 1~128个字符 | Zone名称。 |
+| ip | 否 | string | 1~256个字符 | 主机IP地址。 |
+| learn_from | 否 | string | 1~256个字符 | 成员来源。 |
+| inconsistent | 否 | boolean | true,false | 指定查询只在一个反射器上配置的域信息。 |
+| page_no | 否 | int32 | 1~10000 默认值：1 | 分页查询起始页。 |
+| page_size | 否 | int32 | 1~100 默认值：20 | 每页查询条数。 |
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| total | 是 | int32 | 0~2147483647 | 主机的总数量。 |
+| hosts | 是 | List&lt;HostsResponse&gt; | 无 | 主机数据列表。 |
+
+**响应引用对象**
+
+**HostsResponse对象包含如下属性：**
+
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| ip | 是 | string | 1~45个字符 | 主机IP地址。 |
+| learn_from | 是 | string | 1~45个字符 | 成员来源。 |
+| inconsistent | 是 | boolean | true,false | 是否只在一个反射器上配置的域信息。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 查询IP交换机Zone域内的主机列表请求成功。 |
+
+
 #### 查询以太网交换机列表信息
 
 **名称**
@@ -6194,6 +6643,68 @@ DPC取消注册。 >![](public_sys-resources/icon-notice.gif) **须知：** >该
 | 状态码 | 说明 |
 |--------|------|
 | 200 | 执行光纤网络配置文件备份成功。 |
+
+
+#### 查询交换机FRU
+
+**名称**
+查询交换机FRU
+
+**描述**
+查询交换机FRU。
+
+**基本信息**
+- **方法**: POST
+- **URI**: /rest/fcswitchmgmt/v1/fcswitches/frus/query
+- **危险级别**: Minor
+
+**路径参数**
+无
+
+**查询参数**
+无
+
+**请求 Body 参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| switch_id | 否 | string | 1~64个字符 | 交换机的ID。 |
+| type | 否 | string | cp chassis fan power_supply other_cp wwn switch_blade core_blade application_blade other unknown | FRU的类型。取值范围：cp（控制处理器），chassis（机箱），fan（风扇），power_supply（电源），other_cp（其它控制器），wwn（wwn卡），switch_blade（交换机刀片），core_blade（核心刀片），application_blade（应用刀片），other（其它），unknown（未知）。 |
+| status | 否 | string | open close faulty other unknown | FRU的状态。取值范围：open（开启），close（关闭），faulty（故障），other（其它），unknown（未知）。 |
+| slot | 否 | int32 | 0~1024 | FRU的槽位号。 |
+| supplier_id | 否 | string | 1~256个字符 | 供应商的ID。 |
+| supplier_part_num | 否 | string | 1~256个字符 | 供应商的零件编号。 |
+| supplier_serial_num | 否 | string | 1~128个字符 | 供应商的序列号。 |
+| supplier_rev_code | 否 | string | 1~256个字符 | 供应商的版本编号。 |
+| page_no | 否 | int32 | 1~65535 默认值：1 | 分页查询的开始页。 |
+| page_size | 否 | int32 | 1~1000 默认值：20 | 每页数量。 |
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| total | 是 | int32 | 无 | FRU总数。 |
+| fru_list | 是 | List&lt;SwitchFruInfo&gt; | 无 | FRU信息列表。 |
+
+**响应引用对象**
+
+**SwitchFruInfo对象包含如下属性：**
+
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| id | 是 | string | 1~32个字符 | FRU的ID。 |
+| switch_id | 否 | string | 1~64个字符 | 交换机的ID。 |
+| type | 是 | string | cp chassis fan power_supply other_cp wwn switch_blade core_blade application_blade other unknown | FRU的类型。取值范围：cp（控制处理器），chassis（机箱），fan（风扇），power_supply（电源），other_cp（其它控制器），wwn（wwn卡），switch_blade（交换机刀片），core_blade（核心刀片），application_blade（应用刀片），other（其它），unknown（未知）。 |
+| status | 是 | string | open close faulty other unknown | FRU的状态。取值范围：open（开启），close（关闭），faulty（故障），other（其它），unknown（未知）。 |
+| slot | 是 | int32 | 0~1024 | FRU的槽位号。 |
+| supplier_id | 否 | string | 1~256个字符 | 供应商的ID。 |
+| supplier_part_num | 否 | string | 1~256个字符 | 供应商的零件编号。 |
+| supplier_serial_num | 否 | string | 1~128个字符 | 供应商的序列号。 |
+| supplier_rev_code | 否 | string | 1~256个字符 | 供应商的版本编号。 |
+| power_consumption | 否 | string | 1~256个字符 | 电源的功耗。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 查询交换机FRU成功。 |
 
 
 ### VSAN
@@ -10660,6 +11171,121 @@ DPC取消注册。 >![](public_sys-resources/icon-notice.gif) **须知：** >该
 | 状态码 | 说明 |
 |--------|------|
 | 200 | 查询容器节点列表成功 |
+
+
+### 查询容器节点池列表
+
+**名称**
+查询容器节点池列表
+
+**描述**
+查询容器节点池列表。
+
+**基本信息**
+- **方法**: POST
+- **URI**: /rest/dmecaasmgmt/v1/node-pools/query-list
+- **危险级别**: Minor
+
+**路径参数**
+无
+
+**查询参数**
+无
+
+**请求 Body 参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| name | 否 | string | 最多512个字符 | 节点池名称，支持模糊查询。 |
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| total | 否 | int32 | 无 | 容器节点数量。 |
+| node_pools_resp | 否 | List&lt;NodePoolsBaseResponse&gt; | 无 | 容器节点池列表基本信息响应体。 |
+
+**响应引用对象**
+
+**NodePoolsBaseResponse对象包含如下属性：**
+
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| name | 否 | string | 最多512个字符 | 节点池名称。 |
+| native_id | 否 | string | 最多64个字符 | 原ID。 |
+| orig_res_id | 否 | string | 最多64个字符 | 节点池ID。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 查询容器节点池列表成功。 |
+
+
+### 查询容器平台列表
+
+**名称**
+查询容器平台列表
+
+**描述**
+查询容器平台列表。
+
+**基本信息**
+- **方法**: POST
+- **URI**: /rest/dmecaasmgmt/v1/platforms/query-list
+- **危险级别**: Minor
+
+**路径参数**
+无
+
+**查询参数**
+无
+
+**请求 Body 参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| name | 否 | string | 最多256个字符 | 容器平台名称，支持模糊查询。 |
+| hci_id | 否 | string | 最多256个字符 | 超融合的唯一标识。 |
+| hci_name | 否 | string | 最多256个字符 | 超融合名称，支持模糊查询。 |
+| is_hci | 否 | string | true false | 是否是超融合接入。 |
+| ip_address | 否 | string | 最多128个字符 | 容器平台的IP地址，支持模糊查询。 |
+| version | 否 | string | 最多256个字符 | 容器平台版本，支持模糊查询。 |
+| connection_status | 否 | List&lt;string&gt; | 数组最大成员个数：3 | 连接状态，支持过滤：abnormal（异常），normal（正常），unknown（未知）。 |
+| sync_status | 否 | List&lt;string&gt; | 数组最大成员个数：5 | 同步状态，支持过滤：unsync（未同步），sync（同步中），normal（已同步），failed（同步失败）。 |
+| sort_dir | 否 | string | asc desc 默认值：desc | 排序方式。取值范围：asc（升序），desc（降序）。 |
+| sort_key | 否 | string | name sync_time cluster_number node_number 默认值：sync_time | 支持的排序字段。取值范围：name（名称），sync_time（同步时间），cluster_number（集群数量），node_number（节点数量）。 |
+| page_no | 否 | int32 | 1~10000 默认值：1 | 分页查询的起始位置。 |
+| page_size | 否 | int32 | 1~1000 默认值：20 | 分页查询每页的最大数量。 |
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| total | 否 | int32 | 无 | 容器平台总数量。 |
+| devices | 否 | List&lt;QueryContainerPlatform&gt; | 无 | 容器平台列表数据。 |
+
+**响应引用对象**
+
+**QueryContainerPlatform对象包含如下属性：**
+
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| id | 否 | string | 最多64个字符 | 容器平台ID。 |
+| instance_id | 否 | string | 最多64个字符 | 对接实例ID。 |
+| name | 否 | string | 最多512个字符 | 容器平台名称。 |
+| ip_address | 否 | string | 最多255个字符 | 容器平台IP地址。 |
+| port | 否 | int32 | 无 | 对接容器平台端口号。 |
+| user_name | 否 | string | 最多255个字符 | 用户名。 |
+| type | 否 | string | 最多256个字符 | 容器平台类型。 |
+| connection_status | 否 | string | 最多256个字符 | DME和容器平台连接状态。取值范围：abnormal（异常），normal（正常），unknown（未知）。 |
+| sync_status | 否 | string | 最多256个字符 | DME和容器平台同步状态。取值范围：unsync（未同步），sync（同步中），normal（已同步），failed（同步失败）。 |
+| sync_time | 否 | string | 最多128个字符 | 同步的时间。 |
+| version | 否 | string | 最多256个字符 | 容器平台版本。 |
+| hci_id | 否 | string | 最多256个字符 | 超融合ID。 |
+| hci_name | 否 | string | 最多512个字符 | 超融合名称。 |
+| cluster_number | 否 | int32 | 无 | 集群数量，与规格有关。 |
+| node_number | 否 | int32 | 无 | 所有集群的节点数量，与规格有关。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 查询容器平台列表成功。 |
 
 
 # 资源发放
@@ -18517,6 +19143,57 @@ LUN解除主机映射。
 | 状态码 | 说明 |
 |--------|------|
 | 200 | 查询DataTurbo共享用户权限列表成功。 |
+
+
+#### 查询DataTurbo共享IP白名单
+
+**名称**
+查询DataTurbo共享IP白名单
+
+**描述**
+查询DataTurbo共享IP白名单。
+
+**基本信息**
+- **方法**: POST
+- **URI**: /rest/fileservice/v1/dpc-shares/{dpc_share_id}/ip-whitelist/query
+- **危险级别**: Info
+
+**路径参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| dpc_share_id | 是 | string | 1~64个字符 | DataTurbo共享ID。 |
+
+**查询参数**
+无
+
+**请求 Body 参数**
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| ip_address | 否 | string | 1~256个字符 | DataTurbo共享权限的IP名称，支持模糊搜索。 |
+| permission | 否 | string | read_and_write read_only | IP地址授权配置。取值范围：read_and_write（读写），read_only（只读）。 |
+| page_no | 否 | int32 | 1~10000000 默认值：1 | 分页页码。 |
+| page_size | 否 | int32 | 1~1000 默认值：10 | 每页数据条数。 |
+
+**响应字段**
+| 字段名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| total | 否 | int32 | 0~2147483647 | DataTurbo共享IP白名单数量。 |
+| data | 否 | List&lt;IpWhitelist&gt; | 数组最大成员个数：10000 | DataTurbo共享IP白名单列表。 |
+
+**响应引用对象**
+
+**IpWhitelist对象包含如下属性：**
+
+| 参数名 | 是否必选 | 类型 | 值域 | 说明 |
+|--------|----------|------|------|------|
+| auth_raw_id | 否 | string | 1~32个字符 | IP授权配置在存储侧的ID。 |
+| ip_address | 否 | string | 1~256个字符 | IP地址，支持IPv4/IPv6，IPv4/IPv6的CIDR地址段或星号（*）。 |
+| permission | 否 | string | read_and_write read_only | IP地址授权配置。取值范围：read_and_write（读写），read_only（只读）。 |
+
+**状态码**
+| 状态码 | 说明 |
+|--------|------|
+| 200 | 查询DataTurbo共享IP白名单列表成功。 |
 
 
 ### 命名空间
@@ -30986,6 +31663,46 @@ LUN解除主机映射。
 |状态码|说明|
 |--|--|
 |200|查询指定分布式交换机下的端口组列表成功。<br/>|
+
+### 查询指定分布式交换机下的指定端口组信息
+
+**名称**
+查询指定分布式交换机下的指定端口组信息
+
+**描述**
+查询指定交换机下的指定端口组信息。
+
+**基本信息**
+- **方法**: GET
+- **URI**: /rest/vmmgmt/v1/dvswitchs/{dvswitch_id}/portgroups/{portgroup_id}
+- **危险级别**: Minor
+
+**路径参数**
+|参数名|是否必选|类型|值域|说明|
+|--------|----------|------|------|------|
+|dvswitch_id|是|string|1~128个字符|分布式交换机ID。|
+|portgroup_id|是|string|1~128个字符|端口组ID。|
+
+**查询参数**
+无
+
+**请求 Body 参数**
+无
+
+**响应字段**
+|字段名|是否必选|类型|值域|说明|
+|--------|----------|------|------|------|
+|id|否|string|0~256个字符|端口组ID。|
+|name|否|string|0~256个字符|端口组名称。|
+|port_type|否|int32|0~1 默认值：0|端口类型。取值范围：0（普通端口组），1（中继端口组）。接入类型的虚拟端口只能属于一个VLAN，中继类型的虚拟端口可以允许多个VLAN接收和发送报文。普通虚拟机选择接入类型的端口，虚拟机的网卡启用VLAN设备的情况下选择中继类型的端口，否则虚拟机的网络可能不通。|
+|vlan_id|否|int32|0~4094|端口所关联的VLAN ID（0表示端口未关联VLAN）。|
+|vlan_range|否|string|0~2047个字符，且满足正则表达^[0-9\-,]+$|中继端口组的VLAN范围。|
+|description|否|string|0~1024个字符|描述。|
+
+**状态码**
+|状态码|说明|
+|--|--|
+|200|查询指定交换机下的指定端口组信息成功。<br/>|
 
 ### 创建端口组
 

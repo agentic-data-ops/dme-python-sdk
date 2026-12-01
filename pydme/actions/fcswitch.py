@@ -383,3 +383,36 @@ def alias_show_members(client: DMEAPIClient, alias_id: str, type: str = None) ->
         # Return all members
         all_members = result['port_members'] + result['wwn_members']
         return {'members': all_members}
+
+
+def fru_list(client: DMEAPIClient, switch_id: str = None,
+             type: str = None, status: str = None, slot: int = None,
+             supplier_id: str = None, supplier_part_num: str = None,
+             supplier_serial_num: str = None, supplier_rev_code: str = None,
+             page_no: int = 1, page_size: int = 20) -> dict:
+    url = "/rest/fcswitchmgmt/v1/fcswitches/frus/query"
+
+    payload = {
+        'page_no': page_no,
+        'page_size': page_size
+    }
+
+    if switch_id is not None:
+        payload['switch_id'] = switch_id
+    if type is not None:
+        payload['type'] = type
+    if status is not None:
+        payload['status'] = status
+    if slot is not None:
+        payload['slot'] = slot
+    if supplier_id is not None:
+        payload['supplier_id'] = supplier_id
+    if supplier_part_num is not None:
+        payload['supplier_part_num'] = supplier_part_num
+    if supplier_serial_num is not None:
+        payload['supplier_serial_num'] = supplier_serial_num
+    if supplier_rev_code is not None:
+        payload['supplier_rev_code'] = supplier_rev_code
+
+    response = client.post(url, body=payload)
+    return response
