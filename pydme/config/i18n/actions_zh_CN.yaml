@@ -128,6 +128,37 @@ topics:
               description: '查询健康维度的扣分详情'
               func: health_show_detail
               params: [object_id, object_type, health_dimension]
+        - name: issue
+          description: '问题的创建、查询、更新、关闭、删除与处理历史记录查询'
+          actions:
+            - name: create
+              description: '创建新问题'
+              func: issue_create
+              params: [name, description, severity, occur_time_start, occur_time_end, enable_auto_diagnose]
+            - name: list
+              description: '查询问题列表'
+              func: issue_list
+              params: [name, issue_source, severity, occur_time_start, occur_time_end, create_time_range, status, device_id, device_source, object_type, object_id, object_name, creator, conclusion, page_no, page_size, sort_dir, sort_key]
+            - name: show
+              description: '查询问题详情'
+              func: issue_show
+              params: [issue_id]
+            - name: update
+              description: '更新问题'
+              func: issue_update
+              params: [issue_id, process_status, process_conclusion]
+            - name: close
+              description: '关闭问题'
+              func: issue_close
+              params: [issue_id]
+            - name: delete
+              description: '删除问题'
+              func: issue_delete
+              params: [issue_id]
+            - name: show_process_records
+              description: '查询问题处理历史记录'
+              func: issue_show_process_records
+              params: [issue_id]
     - name: backup
       description: '数据备份管理 (Backup) 相关操作'
       actions:
@@ -245,6 +276,13 @@ topics:
               description: '查询别名的成员'
               func: alias_show_members
               params: [alias_id, type]
+        - name: fru
+          description: 'FC 交换机 FRU（现场可更换单元）查询'
+          actions:
+            - name: list
+              description: '查询交换机 FRU'
+              func: fru_list
+              params: [switch_id, type, status, slot, supplier_id, supplier_part_num, supplier_serial_num, supplier_rev_code, page_no, page_size]
     - name: gfs
       description: 'GFS (Global File System) 相关操作'
       actions:
@@ -476,6 +514,17 @@ topics:
               description: '查询 IP 交换机端口列表信息'
               func: port_list
               params: [ipswitch_id, page_no, page_size]
+        - name: zone
+          description: 'IP 交换机 Zone 及 Zone 域内主机查询'
+          actions:
+            - name: list
+              description: '查询 IP 交换机 Zone 列表'
+              func: zone_list
+              params: [switch_id, zone_name, default_zone_enable, page_no, page_size, sort_key, sort_dir]
+            - name: show_hosts
+              description: '查询 IP 交换机 Zone 域内的主机列表'
+              func: zone_show_hosts
+              params: [switch_id, zone_name, ip, learn_from, inconsistent, page_no, page_size]
     - name: kube
       description: 'Kubernetes 相关操作'
       actions:
@@ -522,6 +571,20 @@ topics:
               description: '查询容器持久卷列表'
               func: pv_list
               params: [id, name, cluster_name, cluster_id, platform_id, platform_name, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
+        - name: node_pool
+          description: '容器节点池列表查询'
+          actions:
+            - name: list
+              description: '查询容器节点池列表'
+              func: node_pool_list
+              params: [name]
+        - name: platform
+          description: '容器平台列表查询'
+          actions:
+            - name: list
+              description: '查询容器平台列表'
+              func: platform_list
+              params: [name, hci_id, hci_name, is_hci, ip_address, version, connection_status, sync_status, sort_dir, sort_key, page_no, page_size]
     - name: nas
       description: 'NAS 相关操作'
       actions:
@@ -762,6 +825,18 @@ topics:
               description: '批量删除命名空间'
               func: namespace_delete
               params: [namespace_ids, task_remarks]
+            - name: modify_dpc_auth_switch
+              description: '修改命名空间的 DPC 鉴权开关状态'
+              func: namespace_modify_dpc_auth_switch
+              params: [namespace_id, switch_status]
+            - name: add_dpc_clients_auth
+              description: '为指定命名空间添加 DPC 授权 IP'
+              func: namespace_add_dpc_clients_auth
+              params: [namespace_id, auth_clients]
+            - name: delete_dpc_clients_auth
+              description: '删除指定命名空间的 DPC 授权 IP'
+              func: namespace_delete_dpc_clients_auth
+              params: [namespace_id, auth_clients]
         - name: dataturbo
           description: 'DataTurbo 并行客户端列表与详情查询'
           actions:
@@ -803,6 +878,13 @@ topics:
               description: '批量删除 KV Cache 库'
               func: kvcache_batch_delete
               params: [ids]
+        - name: dpc_share
+          description: 'DataTurbo 共享 IP 白名单查询'
+          actions:
+            - name: show_ip_witelist
+              description: '查询 DataTurbo 共享的 IP 白名单'
+              func: dpc_share_show_ip_witelist
+              params: [dpc_share_id, ip_address, permission, page_no, page_size]
     - name: protect
       description: '保护 (Protection) 相关操作'
       actions:
@@ -1806,13 +1888,13 @@ topics:
               func: vlan_create
               params: [name, vlan_id, storage_id, description]
             - name: delete
-              description: '删除 VLAN'
+              description: '批量删除 VLAN'
               func: vlan_delete
-              params: [vlan_id]
+              params: [vlan_ids]
             - name: modify
-              description: '修改 VLAN'
+              description: '批量修改 VLAN'
               func: vlan_modify
-              params: [vlan_id, name, description]
+              params: [vlan_ids, mtu]
         - name: failover_group
           description: '漂移组及其端口、VLAN 查询'
           actions:
@@ -2336,6 +2418,10 @@ topics:
             - name: portgroup_delete
               description: '删除端口组'
               func: vswitch_portgroup_delete
+              params: [dvswitch_id, portgroup_id]
+            - name: show_port_group
+              description: '查询指定分布式交换机下的端口组信息'
+              func: vswitch_show_port_group
               params: [dvswitch_id, portgroup_id]
         - name: secgroup
           description: '安全组查询'

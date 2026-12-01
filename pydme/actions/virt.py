@@ -464,6 +464,15 @@ def vswitch_show(client: DMEAPIClient, dvswitch_id: str) -> dict:
     return response
 
 
+def vswitch_show_port_group(client: DMEAPIClient, dvswitch_id: str,
+                            portgroup_id: str) -> dict:
+    url = "/rest/vmmgmt/v1/dvswitchs/{dvswitch_id}/portgroups/{portgroup_id}"
+
+    response = client.get(url, params={"dvswitch_id": dvswitch_id,
+                                       "portgroup_id": portgroup_id})
+    return response
+
+
 def vswitch_portgroup_list(client: DMEAPIClient, dvswitch_id: str,
                            name: str = None, port_type: list = None,
                            sort_dir: str = "asc", sort_key: str = None,

@@ -128,6 +128,37 @@ topics:
               description: 'Query deduction details of health dimensions'
               func: health_show_detail
               params: [object_id, object_type, health_dimension]
+        - name: issue
+          description: 'Issue create, query, update, close, delete and process record query'
+          actions:
+            - name: create
+              description: 'Create a new issue'
+              func: issue_create
+              params: [name, description, severity, occur_time_start, occur_time_end, enable_auto_diagnose]
+            - name: list
+              description: 'Query issue list'
+              func: issue_list
+              params: [name, issue_source, severity, occur_time_start, occur_time_end, create_time_range, status, device_id, device_source, object_type, object_id, object_name, creator, conclusion, page_no, page_size, sort_dir, sort_key]
+            - name: show
+              description: 'Query issue detail'
+              func: issue_show
+              params: [issue_id]
+            - name: update
+              description: 'Update an issue'
+              func: issue_update
+              params: [issue_id, process_status, process_conclusion]
+            - name: close
+              description: 'Close an issue'
+              func: issue_close
+              params: [issue_id]
+            - name: delete
+              description: 'Delete an issue'
+              func: issue_delete
+              params: [issue_id]
+            - name: show_process_records
+              description: 'Query issue process history records'
+              func: issue_show_process_records
+              params: [issue_id]
     - name: backup
       description: 'Backup management operations'
       actions:
@@ -245,6 +276,13 @@ topics:
               description: 'Query alias members'
               func: alias_show_members
               params: [alias_id, type]
+        - name: fru
+          description: 'FC switch FRU (field replaceable unit) query'
+          actions:
+            - name: list
+              description: 'Query switch FRUs'
+              func: fru_list
+              params: [switch_id, type, status, slot, supplier_id, supplier_part_num, supplier_serial_num, supplier_rev_code, page_no, page_size]
     - name: gfs
       description: 'GFS (Global File System) related operations'
       actions:
@@ -476,6 +514,17 @@ topics:
               description: 'Query IP switch port list info'
               func: port_list
               params: [ipswitch_id, page_no, page_size]
+        - name: zone
+          description: 'IP switch zone and zone host query'
+          actions:
+            - name: list
+              description: 'Query IP switch zone list'
+              func: zone_list
+              params: [switch_id, zone_name, default_zone_enable, page_no, page_size, sort_key, sort_dir]
+            - name: show_hosts
+              description: 'Query hosts within an IP switch zone'
+              func: zone_show_hosts
+              params: [switch_id, zone_name, ip, learn_from, inconsistent, page_no, page_size]
     - name: kube
       description: 'Kubernetes operations'
       actions:
@@ -522,6 +571,20 @@ topics:
               description: 'Query container persistent volume list'
               func: pv_list
               params: [id, name, cluster_name, cluster_id, platform_id, platform_name, status, access_mode, storage_class_name, sort_key, sort_dir, page_no, page_size]
+        - name: node_pool
+          description: 'Container node pool list query'
+          actions:
+            - name: list
+              description: 'Query container node pool list'
+              func: node_pool_list
+              params: [name]
+        - name: platform
+          description: 'Container platform list query'
+          actions:
+            - name: list
+              description: 'Query container platform list'
+              func: platform_list
+              params: [name, hci_id, hci_name, is_hci, ip_address, version, connection_status, sync_status, sort_dir, sort_key, page_no, page_size]
     - name: nas
       description: 'NAS related operations'
       actions:
@@ -762,6 +825,18 @@ topics:
               description: 'Batch delete Namespace'
               func: namespace_delete
               params: [namespace_ids, task_remarks]
+            - name: modify_dpc_auth_switch
+              description: 'Modify the DPC auth switch status of a namespace'
+              func: namespace_modify_dpc_auth_switch
+              params: [namespace_id, switch_status]
+            - name: add_dpc_clients_auth
+              description: 'Add DPC auth IPs for a specified namespace'
+              func: namespace_add_dpc_clients_auth
+              params: [namespace_id, auth_clients]
+            - name: delete_dpc_clients_auth
+              description: 'Delete DPC auth IPs of a specified namespace'
+              func: namespace_delete_dpc_clients_auth
+              params: [namespace_id, auth_clients]
         - name: dataturbo
           description: 'DataTurbo parallel client list and detail query'
           actions:
@@ -803,6 +878,13 @@ topics:
               description: 'Batch delete KV Cache store'
               func: kvcache_batch_delete
               params: [ids]
+        - name: dpc_share
+          description: 'DataTurbo share IP whitelist query'
+          actions:
+            - name: show_ip_witelist
+              description: 'Query the IP whitelist of a DataTurbo share'
+              func: dpc_share_show_ip_witelist
+              params: [dpc_share_id, ip_address, permission, page_no, page_size]
     - name: protect
       description: 'Protection related operations'
       actions:
@@ -1806,13 +1888,13 @@ topics:
               func: vlan_create
               params: [name, vlan_id, storage_id, description]
             - name: delete
-              description: 'Delete a VLAN'
+              description: 'Batch delete VLANs'
               func: vlan_delete
-              params: [vlan_id]
+              params: [vlan_ids]
             - name: modify
-              description: 'Modify a VLAN'
+              description: 'Batch modify VLANs'
               func: vlan_modify
-              params: [vlan_id, name, description]
+              params: [vlan_ids, mtu]
         - name: failover_group
           description: 'Failover group with port and VLAN query'
           actions:
@@ -2336,6 +2418,10 @@ topics:
             - name: portgroup_delete
               description: 'Delete port group'
               func: vswitch_portgroup_delete
+              params: [dvswitch_id, portgroup_id]
+            - name: show_port_group
+              description: 'Query port group info of specified virtual switch'
+              func: vswitch_show_port_group
               params: [dvswitch_id, portgroup_id]
         - name: secgroup
           description: 'Security group query'

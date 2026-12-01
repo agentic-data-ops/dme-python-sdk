@@ -856,6 +856,29 @@ def dataturbo_share_show_permissions(client: DMEAPIClient, dataturbo_share_id: s
 
 
 # ============================================================================
+# DPC share (DataTurbo share) subtopic related operations
+# ============================================================================
+
+def dpc_share_show_ip_witelist(client: DMEAPIClient, dpc_share_id: str,
+                               ip_address: str = None, permission: str = None,
+                               page_no: int = 1, page_size: int = 10) -> dict:
+    url = "/rest/fileservice/v1/dpc-shares/{dpc_share_id}/ip-whitelist/query"
+
+    payload = {
+        'page_no': page_no,
+        'page_size': page_size
+    }
+
+    if ip_address is not None:
+        payload['ip_address'] = ip_address
+    if permission is not None:
+        payload['permission'] = permission
+
+    response = client.post(url, body=payload, params={"dpc_share_id": dpc_share_id})
+    return response
+
+
+# ============================================================================
 # Quota subtopic related operations
 # ============================================================================
 
@@ -1533,14 +1556,52 @@ def namespace_modify(client: DMEAPIClient, namespace_id: str,
 
 def namespace_delete(client: DMEAPIClient, namespace_ids: list, task_remarks: str = None) -> dict:
     url = "/rest/fileservice/v1/namespaces/delete"
-    
+
     payload = {
         'namespace_ids': namespace_ids
     }
-    
+
     if task_remarks is not None:
         payload['task_remarks'] = task_remarks
-    
+
+    response = client.post(url, body=payload)
+    return response
+
+
+def namespace_modify_dpc_auth_switch(client: DMEAPIClient, namespace_id: str,
+                                     switch_status: str) -> dict:
+    url = "/rest/fileservice/v1/namespaces/{namespace_id}/dpc-auth-switch"
+
+    payload = {
+        'switch_status': switch_status
+    }
+
+    response = client.put(url, body=payload, params={"namespace_id": namespace_id})
+    return response
+
+
+def namespace_add_dpc_clients_auth(client: DMEAPIClient, namespace_id: str,
+                                   auth_clients: list) -> dict:
+    url = "/rest/fileservice/v1/namespaces/dpc-auth-clients/add"
+
+    payload = {
+        'namespace_id': namespace_id,
+        'auth_clients': [{'ip': ip} for ip in auth_clients]
+    }
+
+    response = client.post(url, body=payload)
+    return response
+
+
+def namespace_delete_dpc_clients_auth(client: DMEAPIClient, namespace_id: str,
+                                      auth_clients: list) -> dict:
+    url = "/rest/fileservice/v1/namespaces/dpc-auth-clients/delete"
+
+    payload = {
+        'namespace_id': namespace_id,
+        'auth_clients': auth_clients
+    }
+
     response = client.post(url, body=payload)
     return response
 
