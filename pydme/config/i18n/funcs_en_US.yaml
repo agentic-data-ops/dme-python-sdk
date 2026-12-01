@@ -916,6 +916,29 @@ fcswitch.port_list: |
             ports: switch port list (List),
         }
 
+fcswitch.port_show_detail: |
+    Query port list details of a specified switch
+
+    Args:
+        client: DME API client
+        switch_id: switch ID (Required, the id in the URI path)
+        port_ids: port ID list (Required, up to 100 members)
+        page_no: page number for paginated query, default 1
+        page_size: items per page, 1~1000, default 20
+
+    Returns:
+        {
+            total: total switch port count (int),
+            fc_switch_ports: switch port list (List),
+            connected_port_count: count of switch ports connected to devices (int),
+            connected_host_port_count: count of ports whose remote device is a host (int),
+            connected_stor_port_count: count of ports whose remote device is storage (int),
+            connected_switch_port_count: count of ports whose remote device is a switch (int),
+            no_optical_module_port_count: count of ports without optical module, valid only for Huawei/Brocade switches (int),
+            unmanaged_port_count: count of ports connected to unmanaged devices (int),
+            unconnected_port_count: count of unconnected switch ports (int),
+        }
+
 fcswitch.controller_list: |
     Batch query switch control processors
 

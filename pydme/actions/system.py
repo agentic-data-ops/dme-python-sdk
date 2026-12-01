@@ -31,7 +31,7 @@ def logout(client: DMEAPIClient) -> dict:
 
 def reset_password(client: DMEAPIClient, user_name: str, new_value: str,
                    is_initial_password: bool = True) -> dict:
-    url = "/rest/usm/v1/users/{user_name}/reset-credentials"
+    url = "/rest/usm/v1/users/{user-name}/reset-credentials"
 
     # Parameter validation
     if not user_name or len(user_name) > 128:
@@ -44,7 +44,7 @@ def reset_password(client: DMEAPIClient, user_name: str, new_value: str,
         'isInitialPassword': is_initial_password
     }
 
-    response = client.put(url, body=payload, params={"user_name": user_name})
+    response = client.put(url, body=payload, params={"user-name": user_name})
     return response
 
 

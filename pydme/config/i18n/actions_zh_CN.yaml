@@ -197,6 +197,10 @@ topics:
               description: '批量查询交换机端口'
               func: port_list
               params: [switch_id, port_name, page_no, page_size]
+            - name: show_detail
+              description: '查询指定交换机的端口列表详情'
+              func: port_show_detail
+              params: [switch_id, port_ids, page_no, page_size]
         - name: controller
           description: 'FC 交换机控制处理器查询'
           actions:

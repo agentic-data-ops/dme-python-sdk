@@ -197,6 +197,10 @@ topics:
               description: 'Batch query switch ports'
               func: port_list
               params: [switch_id, port_name, page_no, page_size]
+            - name: show_detail
+              description: 'Query port list details of a specified switch'
+              func: port_show_detail
+              params: [switch_id, port_ids, page_no, page_size]
         - name: controller
           description: 'FC switch controller query'
           actions:

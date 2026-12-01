@@ -91,25 +91,25 @@ def lun_unbind_tier(client: DMEAPIClient, volume_id: str) -> dict:
 
 def lun_bind_project(client: DMEAPIClient, volume_id: str,
                         business_group_id: str) -> dict:
-    url = "/rest/blockservice/v1/projects/{business_group_id}/volumes/bound"
+    url = "/rest/blockservice/v1/projects/{project_id}/volumes/bound"
 
     payload = {
         'volume_ids': [volume_id]
     }
 
-    response = client.put(url, body=payload, params={"business_group_id": business_group_id})
+    response = client.put(url, body=payload, params={"project_id": business_group_id})
     return response
 
 
 def lun_unbind_project(client: DMEAPIClient, volume_id: str,
                           business_group_id: str) -> dict:
-    url = "/rest/blockservice/v1/projects/{business_group_id}/volumes/unbound"
+    url = "/rest/blockservice/v1/projects/{project_id}/volumes/unbound"
 
     payload = {
         'volume_ids': [volume_id]
     }
 
-    response = client.put(url, body=payload, params={"business_group_id": business_group_id})
+    response = client.put(url, body=payload, params={"project_id": business_group_id})
     return response
 
 
